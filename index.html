@@ -206,6 +206,66 @@
     #torneio-c-root .legenda-desempate { font-size: 0.85em; color: #666; margin-top: 10px; text-align: center; font-style: italic; font-weight: bold; }
     #torneio-c-root .btn-reset { background-color: #343a40; margin-top: 50px; font-size: 0.8em; opacity: 0.6; }
 </style>
+    <style>
+    /* ===== TORNEIO EXTRA: MOELAS DE NATAL (estilos isolados) ===== */
+    #torneio-moelas-root { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 10px; color: #333; }
+    #torneio-moelas-root h1, #torneio-moelas-root h2 { color: #1a3a5a; text-align: center; margin-top: 0; }
+    #torneio-moelas-root h1 { color: #b91c1c; }
+    #torneio-moelas-root .mo-sub { text-align: center; color: #666; margin: -8px 0 20px 0; }
+    #torneio-moelas-root .escondido { display: none !important; }
+
+    #torneio-moelas-root .btn-add { background: #1a3a5a; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    #torneio-moelas-root .btn-acao { background-color: #28a745; color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; float: right; transition: 0.3s; margin-left: 10px; }
+    #torneio-moelas-root .btn-acao:disabled { background-color: #ccc; cursor: not-allowed; }
+    #torneio-moelas-root .btn-voltar { background-color: #ffc107; color: #212529; padding: 12px 25px; font-size: 1em; }
+    #torneio-moelas-root .btn-backup { background-color: #6c757d; }
+    #torneio-moelas-root .btn-reset { background-color: #343a40; margin-top: 50px; font-size: 0.8em; opacity: 0.6; }
+    #torneio-moelas-root .btn-pdf { background-color: #d9534f; margin-top: 20px; border: none; padding: 10px 20px; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    #torneio-moelas-root .tabela-selecao tr:hover { background-color: #f1f4f9; }
+    #torneio-moelas-root .tabela-selecao td { padding: 10px; }
+
+    #torneio-moelas-root .box-fixas { display: flex; gap: 20px; justify-content: center; align-items: center; flex-wrap: wrap; background: #f8f9fa; padding: 20px; border-radius: 10px; border: 2px dashed #1a3a5a; margin-top: 20px; }
+    #torneio-moelas-root .lista-fixadas { margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+    #torneio-moelas-root .item-fixado { background: #1a3a5a; color: white; padding: 8px; border-radius: 5px; font-size: 0.9em; display: flex; justify-content: space-between; align-items: center; }
+    #torneio-moelas-root .btn-remove-fix { background: none; border: none; color: white; cursor: pointer; font-weight: bold; margin-left: 10px; }
+
+    #torneio-moelas-root .tabela-scroll { overflow-x: auto; }
+    #torneio-moelas-root table.torneio { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; margin-bottom: 5px; }
+    #torneio-moelas-root table.torneio th, #torneio-moelas-root table.torneio td { border: 1px solid #ddd; padding: 8px 4px; }
+    #torneio-moelas-root table.torneio th { background: #1a3a5a; color: white; }
+    #torneio-moelas-root table.torneio td.col-dupla { text-align: left; min-width: 170px; }
+    #torneio-moelas-root .pts-total { background: #e9ecef; font-weight: bold; width: 45px; }
+    #torneio-moelas-root tr.mo-pos-1 td { background: #fff3cd; font-weight: bold; }
+    #torneio-moelas-root tr.mo-pos-2 td { background: #f1f3f5; }
+    #torneio-moelas-root tr.mo-pos-3 td { background: #fdebd9; }
+    #torneio-moelas-root .r-v { color: #198754; font-weight: bold; }
+    #torneio-moelas-root .r-d { color: #c82333; }
+    #torneio-moelas-root .r-f { color: #b45309; font-style: italic; }
+    #torneio-moelas-root .legenda-desempate { font-size: 0.85em; color: #666; margin-top: 10px; text-align: center; font-style: italic; font-weight: bold; }
+
+    #torneio-moelas-root .mo-folga { background: #fff8e1; border: 2px dashed #f59e0b; color: #7c4a03; padding: 12px; border-radius: 8px; text-align: center; margin: 10px 0; }
+    #torneio-moelas-root .grid-campos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px; }
+    @media (max-width: 700px) { #torneio-moelas-root .grid-campos { grid-template-columns: 1fr; } #torneio-moelas-root .box-fixas { flex-direction: column; } }
+    #torneio-moelas-root .campo { border: 3px solid #1a3a5a; padding: 15px; border-radius: 10px; background: #fff; }
+    #torneio-moelas-root .campo h4 { margin: 0 0 15px 0; color: white; background: #b91c1c; padding: 8px; border-radius: 5px; text-align: center; }
+    #torneio-moelas-root .dupla-box { background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #dee2e6; text-align: center; }
+    #torneio-moelas-root input[type="number"] { width: 60px; padding: 5px; text-align: center; font-size: 1.2em; font-weight: bold; border: 2px solid #1a3a5a; border-radius: 6px; }
+    #torneio-moelas-root .vs { text-align: center; font-weight: bold; color: #d9534f; margin: 5px 0; }
+
+    #torneio-moelas-root details.mo-det { margin-top: 20px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 10px 14px; }
+    #torneio-moelas-root details.mo-det summary { cursor: pointer; font-weight: bold; color: #1a3a5a; }
+    #torneio-moelas-root .mo-ronda { padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 0.9em; }
+    #torneio-moelas-root .mo-ronda:last-child { border-bottom: none; }
+    #torneio-moelas-root .mo-ronda-atual { background: #e7f5ec; border-left: 4px solid #28a745; padding-left: 8px; }
+    #torneio-moelas-root .mo-folga-tag { color: #b45309; font-size: 0.85em; margin-left: 8px; }
+
+    #torneio-moelas-root .destaque-campeao { color: #d4af37; text-align: center; font-size: 1.8em; margin-bottom: 15px; }
+    #torneio-moelas-root .destaque-segundo { color: #6c757d; text-align: center; font-size: 1.4em; margin-bottom: 10px; }
+    #torneio-moelas-root .destaque-terceiro { color: #b45309; text-align: center; font-size: 1.4em; margin-bottom: 20px; }
+    #torneio-moelas-root .tabela-ranking { width: 100%; border-collapse: collapse; text-align: center; margin-top: 20px; }
+    #torneio-moelas-root .tabela-ranking th, #torneio-moelas-root .tabela-ranking td { border: 1px solid #ddd; padding: 10px; }
+    #torneio-moelas-root .tabela-ranking th { background: #1a3a5a; color: white; }
+    </style>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
@@ -255,6 +315,10 @@
                     <button class="btn-acao" id="shared-btn-liga" style="float:none;" disabled onclick="iniciarComSelecaoShared('liga')">🏆 Torneio Liga</button>
                 </div>
                 <p style="text-align:center; color:#999; font-size:0.85em; margin-top:10px;" id="shared-aviso">Selecione exatamente 16 atletas para desbloquear os torneios.</p>
+                <div style="margin-top:20px; padding-top:15px; border-top:1px dashed #ccc; text-align:center;">
+                    <p style="color:#666; font-size:0.9em; margin:0 0 10px 0;">Torneio Extra (18 atletas, seleção própria)</p>
+                    <button class="btn-acao" id="shared-btn-moelas" style="float:none; background:#b91c1c;" onclick="moelas_abrir()">🎄 Torneio Moelas de Natal</button>
+                </div>
             </div>
         </div>
     </div>
@@ -481,6 +545,7 @@
         if (typeof carregarLista === 'function') carregarLista();
         if (typeof carregarListaEsc === 'function') carregarListaEsc();
         if (typeof torneioC_carregarLista === 'function') torneioC_carregarLista();
+        if (typeof moelas_carregarLista === 'function') moelas_carregarLista();
         if (typeof renderizarListaShared === 'function') renderizarListaShared();
     }
 
@@ -1032,6 +1097,614 @@
         </div>
     </div>
 
+    <!-- ============================================================= -->
+    <!-- TORNEIO EXTRA: MOELAS DE NATAL (18 jogadores, todos contra todos) -->
+    <!-- ============================================================= -->
+    <div id="modulo-moelas" class="escondido">
+        <div class="card">
+<div id="torneio-moelas-root">
+    <h1>🎄 Torneio Moelas de Natal</h1>
+    <p class="mo-sub">Campeonato · 18 jogadores · 9 duplas · todos contra todos (9 rondas, 1 dupla de folga por ronda)</p>
+
+    <div id="mo-seccao-selecao">
+        <h2>Inscrição de Atletas</h2>
+        <div class="novo-atleta-form">
+            <div><label>Nome:</label><input type="text" id="mo-novo-nome" placeholder="Nome do Jogador"></div>
+            <div><label>Nascimento:</label><input type="date" id="mo-nova-data"></div>
+            <button class="btn-add" onclick="moelas_adicionarAtleta()">+ Adicionar à Lista</button>
+        </div>
+        <div style="margin-bottom: 20px; overflow: hidden;">
+            <span class="contador" id="mo-txt-contador">Selecionados: 0 / 18</span>
+            <button class="btn-acao" id="mo-btn-confirmar-lista" onclick="moelas_mostrarConfigDuplas()" disabled>Próximo: Fixar Duplas</button>
+        </div>
+        <table class="tabela-selecao">
+            <tbody id="mo-lista-atlet"></tbody>
+        </table>
+        <button class="btn-acao btn-reset" onclick="moelas_resetTotal()">Limpar Tudo e Novo Torneio</button>
+    </div>
+
+    <div id="mo-seccao-duplas-fixas" class="escondido">
+        <h2>2. Configurar Duplas Fixas (Opcional)</h2>
+        <p style="text-align:center; color: #666;">Selecione dois jogadores para formar uma dupla fixa. O restante será sorteado. (18 jogadores = 9 duplas)</p>
+        <div class="box-fixas">
+            <select id="mo-select-p1" style="padding: 10px; border-radius: 5px;"></select>
+            <span style="font-weight: bold;">+</span>
+            <select id="mo-select-p2" style="padding: 10px; border-radius: 5px;"></select>
+            <button class="btn-add" onclick="moelas_fixarDupla()">Fixar Dupla</button>
+        </div>
+        <div id="mo-lista-duplas-fixadas" class="lista-fixadas"></div>
+        <div style="margin-top: 30px; overflow: hidden; border-top: 1px solid #eee; padding-top: 20px;">
+            <button class="btn-acao" onclick="moelas_prepararTorneio()">Iniciar Torneio (Sorteio)</button>
+            <button class="btn-acao btn-voltar" onclick="moelas_voltarParaSelecao()">← Alterar Lista</button>
+        </div>
+    </div>
+
+    <div id="mo-seccao-torneio" class="escondido">
+        <div class="card" id="mo-card-classificacao">
+            <div class="tabela-scroll">
+                <table class="torneio">
+                    <thead>
+                        <tr><th colspan="16" style="background:#b91c1c">CLASSIFICAÇÃO — MOELAS DE NATAL</th></tr>
+                        <tr><th>Pos</th><th>Dupla</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>R5</th><th>R6</th><th>R7</th><th>R8</th><th>R9</th><th>V</th><th>E</th><th>D</th><th>Dif</th><th class="pts-total">Pts</th></tr>
+                    </thead>
+                    <tbody id="mo-corpo"></tbody>
+                </table>
+            </div>
+            <div class="legenda-desempate">Vitória = 3 pts | Empate = 1 pt | Derrota = 0 pts | F = folga<br>Critérios de Desempate: 1. Pontos | 2. Jogo Direto | 3. Diferença de Jogos | 4. Jogos Ganhos | 5. Jogador Mais Velho</div>
+        </div>
+
+        <div id="mo-area-jogo" class="card">
+            <h2 id="mo-titulo-fase">Ronda 1 de 9</h2>
+            <div id="mo-folga" class="mo-folga"></div>
+            <div id="mo-grid-campos" class="grid-campos"></div>
+
+            <div id="mo-area-conclusao" class="escondido">
+                <h2 class="destaque-campeao">🏆 CAMPEÕES MOELAS DE NATAL:<br><span id="mo-lbl-campeao"></span></h2>
+                <h3 class="destaque-segundo">🥈 2º LUGAR:<br><span id="mo-lbl-segundo"></span></h3>
+                <h3 class="destaque-terceiro">🥉 3º LUGAR:<br><span id="mo-lbl-terceiro"></span></h3>
+                <button class="btn-pdf" onclick="moelas_gerarPDF()">📄 Exportar Relatório PDF Final & Enviar para o Ranking</button>
+                <h2 style="margin-top:40px;">Pontos para o Ranking Geral</h2>
+                <table class="tabela-ranking"><tbody id="mo-corpo-ranking"></tbody></table>
+                <button class="btn-acao btn-reset" onclick="moelas_resetTotal()" style="float:none; display:block; margin: 40px auto;">Iniciar Novo Torneio</button>
+            </div>
+
+            <div style="margin-top:20px; overflow: hidden;">
+                <button id="mo-btn-gravar" class="btn-acao" onclick="moelas_processarResultados()">Gravar Resultados</button>
+                <button id="mo-btn-voltar-ronda" class="btn-acao btn-voltar" onclick="moelas_voltarRonda()">← Voltar</button>
+                <button id="mo-btn-backup" class="btn-acao btn-backup" onclick="moelas_gerarPDF(true)">💾 Backup PDF</button>
+            </div>
+
+            <details class="mo-det">
+                <summary>📅 Calendário completo das 9 rondas</summary>
+                <div id="mo-calendario" style="margin-top:10px;"></div>
+            </details>
+        </div>
+    </div>
+</div>
+        </div>
+    </div>
+
+<script>
+    // =================================================================
+    // SCRIPT: TORNEIO EXTRA - MOELAS DE NATAL
+    // 18 jogadores -> 9 duplas -> todos contra todos (9 rondas, 4 campos,
+    // 1 dupla de folga por ronda). Pontuação e desempates = Liga dos Campeões.
+    // =================================================================
+    const MOELAS_CHAVE = 'padel_moelas_v1';
+    const MOELAS_N_JOGADORES = 18;
+    const MOELAS_N_DUPLAS = 9;
+    const MOELAS_N_RONDAS = 9;
+    const MOELAS_PTS_RANKING_1O = 18;   // 1º lugar; cada posição seguinte desce 2 pts (como na Liga: 16, 14, 12...)
+
+    let moelas_selecionados = [];
+    let moelas_duplasFixadas = [];
+    let moelas_duplas = [];
+    let moelas_calendario = [];
+    let moelas_rAtual = 1;
+    let moelas_fase = "SELECAO";        // SELECAO | JOGO | CONCLUIDO
+    let moelas_rankingDuplas = [];
+
+    function moelas_el(id) { return document.getElementById(id); }
+    function moelas_porId(id) { return moelas_duplas.find(d => d.id === id); }
+
+    // ---------- Persistência ----------
+    function moelas_guardar() {
+        const dados = {
+            selecionados: moelas_selecionados, duplasFixadas: moelas_duplasFixadas,
+            duplas: moelas_duplas, calendario: moelas_calendario,
+            rAtual: moelas_rAtual, fase: moelas_fase, rankingDuplas: moelas_rankingDuplas
+        };
+        try { localStorage.setItem(MOELAS_CHAVE, JSON.stringify(dados)); }
+        catch (e) { console.warn("Falha ao gravar o Torneio Moelas de Natal:", e); }
+        if (typeof atualizarBotaoContinuar === 'function') atualizarBotaoContinuar();
+    }
+
+    function moelas_carregar() {
+        let d = null;
+        try { d = JSON.parse(localStorage.getItem(MOELAS_CHAVE)); }
+        catch (e) { console.warn("Estado do Torneio Moelas de Natal inválido:", e); }
+        if (!d || typeof d !== 'object') return;
+        moelas_selecionados = Array.isArray(d.selecionados) ? d.selecionados : [];
+        moelas_duplasFixadas = Array.isArray(d.duplasFixadas) ? d.duplasFixadas : [];
+        const estadoValido = Array.isArray(d.duplas) && d.duplas.length === MOELAS_N_DUPLAS &&
+                             Array.isArray(d.calendario) && d.calendario.length === MOELAS_N_RONDAS;
+        if (estadoValido) {
+            moelas_duplas = d.duplas;
+            moelas_calendario = d.calendario;
+            moelas_rAtual = Math.min(Math.max(parseInt(d.rAtual) || 1, 1), MOELAS_N_RONDAS);
+            moelas_fase = d.fase === "CONCLUIDO" ? "CONCLUIDO" : "JOGO";
+            moelas_rankingDuplas = Array.isArray(d.rankingDuplas) ? d.rankingDuplas : [];
+        }
+    }
+
+    function moelas_init() {
+        moelas_carregar();
+        moelas_carregarLista();
+        moelas_atualizarContador();
+        moelas_renderizarFixadas();
+        if (moelas_duplas.length === MOELAS_N_DUPLAS) {
+            moelas_el('mo-seccao-selecao').classList.add('escondido');
+            moelas_el('mo-seccao-duplas-fixas').classList.add('escondido');
+            moelas_el('mo-seccao-torneio').classList.remove('escondido');
+            moelas_atualizarInterface();
+        }
+    }
+
+    function moelas_abrir() { alternarVisibilidade('moelas'); }
+
+    function moelas_resetTotal() {
+        if (!confirm("Deseja mesmo apagar todos os dados do Torneio Moelas de Natal e começar do zero?")) return;
+        try { localStorage.removeItem(MOELAS_CHAVE); } catch (e) {}
+        moelas_selecionados = []; moelas_duplasFixadas = []; moelas_duplas = [];
+        moelas_calendario = []; moelas_rAtual = 1; moelas_fase = "SELECAO"; moelas_rankingDuplas = [];
+        moelas_el('mo-seccao-torneio').classList.add('escondido');
+        moelas_el('mo-seccao-duplas-fixas').classList.add('escondido');
+        moelas_el('mo-seccao-selecao').classList.remove('escondido');
+        moelas_carregarLista();
+        moelas_atualizarContador();
+        moelas_renderizarFixadas();
+        if (typeof atualizarBotaoContinuar === 'function') atualizarBotaoContinuar();
+        window.scrollTo(0, 0);
+    }
+
+    // ---------- Seleção de 18 atletas ----------
+    function moelas_carregarLista() {
+        const tbody = moelas_el('mo-lista-atlet');
+        if (!tbody) return;
+        const lista = [...baseDadosAtletas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+        tbody.innerHTML = lista.map(at => {
+            const marcado = moelas_selecionados.includes(at.id) ? "checked" : "";
+            return `<tr><td style="text-align:center; width:50px;"><input type="checkbox" ${marcado} onchange="moelas_toggle(${at.id}, this)"></td><td><strong>${esc(at.nome)}</strong></td></tr>`;
+        }).join('');
+    }
+
+    function moelas_toggle(id, el) {
+        if (el.checked) {
+            if (moelas_selecionados.length < MOELAS_N_JOGADORES) moelas_selecionados.push(id);
+            else { el.checked = false; alert("Limite de 18 atletas!"); }
+        } else {
+            moelas_selecionados = moelas_selecionados.filter(s => s !== id);
+        }
+        moelas_atualizarContador();
+        moelas_guardar();
+    }
+
+    function moelas_atualizarContador() {
+        const txt = moelas_el('mo-txt-contador');
+        if (txt) txt.textContent = `Selecionados: ${moelas_selecionados.length} / ${MOELAS_N_JOGADORES}`;
+        const btn = moelas_el('mo-btn-confirmar-lista');
+        if (btn) btn.disabled = moelas_selecionados.length !== MOELAS_N_JOGADORES;
+    }
+
+    function moelas_adicionarAtleta() {
+        const nome = moelas_el('mo-novo-nome').value.trim();
+        const data = moelas_el('mo-nova-data').value;
+        if (!nome || !data) return alert("Preencha nome e data de nascimento.");
+        if (baseDadosAtletas.some(a => a.nome.toLowerCase() === nome.toLowerCase())) return alert("Já existe um atleta com esse nome.");
+        baseDadosAtletas.push({ id: novoIdAtleta(), nome, data });
+        moelas_el('mo-novo-nome').value = "";
+        moelas_el('mo-nova-data').value = "";
+        guardarAtletas();
+        sincronizarListasAtletas();
+    }
+
+    // ---------- Duplas fixas ----------
+    function moelas_mostrarConfigDuplas() {
+        if (moelas_selecionados.length !== MOELAS_N_JOGADORES) return;
+        moelas_el('mo-seccao-selecao').classList.add('escondido');
+        moelas_el('mo-seccao-duplas-fixas').classList.remove('escondido');
+        moelas_atualizarDropdownsFixas();
+        moelas_renderizarFixadas();
+    }
+
+    function moelas_voltarParaSelecao() {
+        moelas_el('mo-seccao-duplas-fixas').classList.add('escondido');
+        moelas_el('mo-seccao-selecao').classList.remove('escondido');
+    }
+
+    function moelas_idsFixados() {
+        const ids = [];
+        moelas_duplasFixadas.forEach(d => { ids.push(d.p1.id); ids.push(d.p2.id); });
+        return ids;
+    }
+
+    function moelas_atualizarDropdownsFixas() {
+        const s1 = moelas_el('mo-select-p1'), s2 = moelas_el('mo-select-p2');
+        const fixados = moelas_idsFixados();
+        const opcoes = baseDadosAtletas
+            .filter(a => moelas_selecionados.includes(a.id) && !fixados.includes(a.id))
+            .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
+            .map(a => `<option value="${a.id}">${esc(a.nome)}</option>`).join('');
+        s1.innerHTML = opcoes; s2.innerHTML = opcoes;
+    }
+
+    function moelas_fixarDupla() {
+        const id1 = parseInt(moelas_el('mo-select-p1').value);
+        const id2 = parseInt(moelas_el('mo-select-p2').value);
+        if (isNaN(id1) || isNaN(id2)) return;
+        if (id1 === id2) return alert("Selecione dois jogadores diferentes!");
+        const p1 = baseDadosAtletas.find(a => a.id === id1);
+        const p2 = baseDadosAtletas.find(a => a.id === id2);
+        moelas_duplasFixadas.push({ p1, p2 });
+        moelas_renderizarFixadas();
+        moelas_atualizarDropdownsFixas();
+        moelas_guardar();
+    }
+
+    function moelas_renderizarFixadas() {
+        const div = moelas_el('mo-lista-duplas-fixadas');
+        if (!div) return;
+        div.innerHTML = moelas_duplasFixadas.map((d, idx) =>
+            `<div class="item-fixado">${esc(d.p1.nome)} / ${esc(d.p2.nome)} <button class="btn-remove-fix" onclick="moelas_removerFixada(${idx})">✕</button></div>`).join('');
+    }
+
+    function moelas_removerFixada(idx) {
+        moelas_duplasFixadas.splice(idx, 1);
+        moelas_renderizarFixadas();
+        moelas_atualizarDropdownsFixas();
+        moelas_guardar();
+    }
+
+    // ---------- Sorteio e calendário ----------
+    function moelas_baralhar(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Método do círculo: com n ímpar acrescenta-se um "fantasma" e quem calha com ele folga.
+    function moelas_gerarCalendario(n) {
+        const t = [];
+        for (let i = 0; i < n; i++) t.push(i);
+        if (n % 2 === 1) t.push(null);
+        const m = t.length, rondas = [];
+        for (let r = 0; r < m - 1; r++) {
+            const jogos = []; let folga = null;
+            for (let i = 0; i < m / 2; i++) {
+                const a = t[i], b = t[m - 1 - i];
+                if (a === null) folga = b;
+                else if (b === null) folga = a;
+                else jogos.push([a, b]);
+            }
+            rondas.push({ jogos, folga });
+            t.splice(1, 0, t.pop());
+        }
+        return rondas;
+    }
+
+    function moelas_novaDupla(p1, p2) {
+        return { id: -1, p1, p2, nome: p1.nome + " / " + p2.nome, jogos: new Array(MOELAS_N_RONDAS).fill(null), v: 0, e: 0, d: 0, pg: 0, pp: 0, dif: 0, pts: 0 };
+    }
+
+    function moelas_prepararTorneio() {
+        if (moelas_selecionados.length !== MOELAS_N_JOGADORES) return alert("Tem de selecionar exatamente 18 atletas.");
+        const duplas = moelas_duplasFixadas.map(df => moelas_novaDupla(df.p1, df.p2));
+        const fixados = moelas_idsFixados();
+        const restantes = moelas_baralhar(baseDadosAtletas.filter(a => moelas_selecionados.includes(a.id) && !fixados.includes(a.id)));
+        for (let i = 0; i + 1 < restantes.length; i += 2) duplas.push(moelas_novaDupla(restantes[i], restantes[i + 1]));
+        if (duplas.length !== MOELAS_N_DUPLAS) return alert("Não foi possível formar 9 duplas. Verifique a seleção e as duplas fixas.");
+        moelas_baralhar(duplas);
+        duplas.forEach((d, i) => d.id = i);
+
+        moelas_duplas = duplas;
+        moelas_calendario = moelas_gerarCalendario(MOELAS_N_DUPLAS);
+        moelas_rAtual = 1;
+        moelas_fase = "JOGO";
+        moelas_rankingDuplas = [];
+
+        moelas_el('mo-seccao-duplas-fixas').classList.add('escondido');
+        moelas_el('mo-seccao-torneio').classList.remove('escondido');
+        moelas_atualizarInterface();
+        moelas_guardar();
+        window.scrollTo(0, 0);
+    }
+
+    // ---------- Pontuação e desempates (iguais à Liga dos Campeões) ----------
+    function moelas_recalcular() {
+        moelas_duplas.forEach(d => {
+            d.v = 0; d.e = 0; d.d = 0; d.pg = 0; d.pp = 0;
+            d.jogos.forEach(j => {
+                if (!j) return;
+                d.pg += j.g; d.pp += j.p;
+                if (j.g > j.p) d.v++; else if (j.g === j.p) d.e++; else d.d++;
+            });
+            d.pts = d.v * 3 + d.e;
+            d.dif = d.pg - d.pp;
+        });
+    }
+
+    function moelas_dataMin(d) {
+        const a = new Date(d.p1.data), b = new Date(d.p2.data);
+        return a < b ? a : b;
+    }
+
+    // 1. Pontos | 2. Jogo direto | 3. Diferença de jogos | 4. Jogos ganhos | 5. Jogador mais velho.
+    // Entre 2 duplas empatadas o jogo direto é o resultado do confronto; com 3 ou mais empatadas
+    // conta o "mini-campeonato" só entre elas (evita ciclos A>B>C>A que um duelo a duelo não resolve).
+    function moelas_ordenar(lista) {
+        const porPts = [...lista].sort((a, b) => b.pts - a.pts);
+        const resultado = [];
+        let i = 0;
+        while (i < porPts.length) {
+            let j = i;
+            while (j < porPts.length && porPts[j].pts === porPts[i].pts) j++;
+            const grupo = porPts.slice(i, j);
+            if (grupo.length > 1) {
+                const ids = grupo.map(d => d.id);
+                const direto = new Map();
+                grupo.forEach(d => {
+                    let p = 0;
+                    d.jogos.forEach(x => {
+                        if (x && ids.includes(x.contraId)) p += x.g > x.p ? 3 : (x.g === x.p ? 1 : 0);
+                    });
+                    direto.set(d.id, p);
+                });
+                grupo.sort((a, b) =>
+                    (direto.get(b.id) - direto.get(a.id)) ||
+                    (b.dif - a.dif) ||
+                    (b.pg - a.pg) ||
+                    (moelas_dataMin(a) - moelas_dataMin(b)));
+            }
+            resultado.push(...grupo);
+            i = j;
+        }
+        return resultado;
+    }
+
+    // ---------- Interface ----------
+    function moelas_desenharTabela(classif) {
+        moelas_el('mo-corpo').innerHTML = classif.map((d, i) => {
+            const rondas = [];
+            for (let r = 0; r < MOELAS_N_RONDAS; r++) {
+                const j = d.jogos[r];
+                if (j) {
+                    const cls = j.g > j.p ? 'r-v' : (j.g < j.p ? 'r-d' : '');
+                    rondas.push(`<td class="${cls}">${j.g}-${j.p}</td>`);
+                } else if (moelas_calendario[r] && moelas_calendario[r].folga === d.id) {
+                    rondas.push(`<td class="r-f">F</td>`);
+                } else {
+                    rondas.push(`<td>-</td>`);
+                }
+            }
+            const cls = i < 3 ? ` class="mo-pos-${i + 1}"` : '';
+            return `<tr${cls}><td>${i + 1}º</td><td class="col-dupla">${esc(d.nome)}</td>${rondas.join('')}<td>${d.v}</td><td>${d.e}</td><td>${d.d}</td><td>${d.dif}</td><td class="pts-total">${d.pts}</td></tr>`;
+        }).join('');
+    }
+
+    function moelas_desenharCalendario() {
+        const div = moelas_el('mo-calendario');
+        if (!div) return;
+        div.innerHTML = moelas_calendario.map((r, idx) => {
+            const jogos = r.jogos.map(([a, b]) => {
+                const A = moelas_porId(a), B = moelas_porId(b);
+                const j = A.jogos[idx];
+                const res = j ? `<b>${j.g} - ${j.p}</b>` : 'vs';
+                return `<div>${esc(A.nome)} ${res} ${esc(B.nome)}</div>`;
+            }).join('');
+            const atual = (moelas_fase !== "CONCLUIDO" && idx + 1 === moelas_rAtual) ? ' mo-ronda-atual' : '';
+            return `<div class="mo-ronda${atual}"><strong>Ronda ${idx + 1}</strong><span class="mo-folga-tag">Folga: ${esc(moelas_porId(r.folga).nome)}</span>${jogos}</div>`;
+        }).join('');
+    }
+
+    function moelas_addCampo(tit, d1, d2, i) {
+        let v1 = 0, v2 = 0;
+        const j = d1.jogos[moelas_rAtual - 1];
+        if (j && j.contraId === d2.id) { v1 = j.g; v2 = j.p; }
+        return `<div class="campo"><h4>${esc(tit)}</h4>` +
+            `<div class="dupla-box"><span>${esc(d1.nome)}</span><br><input type="number" inputmode="numeric" min="0" id="mo-v1-${i}" value="${v1}" onfocus="this.select()"></div>` +
+            `<div class="vs">VS</div>` +
+            `<div class="dupla-box"><span>${esc(d2.nome)}</span><br><input type="number" inputmode="numeric" min="0" id="mo-v2-${i}" value="${v2}" onfocus="this.select()"></div></div>`;
+    }
+
+    function moelas_atualizarInterface() {
+        moelas_recalcular();
+        const classif = moelas_ordenar(moelas_duplas);
+        moelas_desenharTabela(classif);
+        moelas_desenharCalendario();
+
+        const concluido = moelas_fase === "CONCLUIDO";
+        moelas_el('mo-area-conclusao').classList.toggle('escondido', !concluido);
+        moelas_el('mo-grid-campos').classList.toggle('escondido', concluido);
+        moelas_el('mo-folga').classList.toggle('escondido', concluido);
+        moelas_el('mo-btn-gravar').classList.toggle('escondido', concluido);
+        moelas_el('mo-btn-voltar-ronda').classList.toggle('escondido', !concluido && moelas_rAtual === 1);
+
+        if (!concluido) {
+            const cal = moelas_calendario[moelas_rAtual - 1];
+            moelas_el('mo-titulo-fase').textContent = `Ronda ${moelas_rAtual} de ${MOELAS_N_RONDAS}`;
+            moelas_el('mo-grid-campos').innerHTML = cal.jogos.map(([a, b], i) =>
+                moelas_addCampo(`Campo ${i + 1}`, moelas_porId(a), moelas_porId(b), i)).join('');
+            moelas_el('mo-folga').innerHTML = `⏸ Dupla de folga nesta ronda: <strong>${esc(moelas_porId(cal.folga).nome)}</strong>`;
+            moelas_el('mo-btn-gravar').textContent = moelas_rAtual === MOELAS_N_RONDAS ? "Concluir Torneio" : "Gravar Resultados";
+            moelas_el('mo-btn-voltar-ronda').textContent = "← Voltar";
+        } else {
+            moelas_el('mo-titulo-fase').textContent = "FIM DO TORNEIO";
+            moelas_el('mo-btn-voltar-ronda').textContent = "← Voltar e corrigir";
+            moelas_el('mo-lbl-campeao').textContent = classif[0].nome;
+            moelas_el('mo-lbl-segundo').textContent = classif[1].nome;
+            moelas_el('mo-lbl-terceiro').textContent = classif[2].nome;
+            moelas_el('mo-corpo-ranking').innerHTML = "<tr><th>Pos</th><th>Dupla</th><th>Pontos Ranking</th></tr>" +
+                moelas_rankingDuplas.map((item, idx) =>
+                    `<tr><td>${idx + 1}º</td><td style="text-align:left">${esc(item.nomeDupla)}</td><td><strong>${item.pts}</strong></td></tr>`).join('');
+        }
+    }
+
+    function moelas_processarResultados() {
+        if (moelas_fase !== "JOGO") return;
+        const r = moelas_rAtual - 1;
+        const cal = moelas_calendario[r];
+        const lidos = cal.jogos.map(([a, b], i) => ({
+            a, b,
+            g1: Math.max(0, parseInt(moelas_el(`mo-v1-${i}`).value) || 0),
+            g2: Math.max(0, parseInt(moelas_el(`mo-v2-${i}`).value) || 0)
+        }));
+        if (lidos.some(x => x.g1 === 0 && x.g2 === 0) &&
+            !confirm("Há jogos com o resultado 0 - 0. Quer mesmo gravar a ronda assim?")) return;
+
+        lidos.forEach(x => {
+            const d1 = moelas_porId(x.a), d2 = moelas_porId(x.b);
+            d1.jogos[r] = { g: x.g1, p: x.g2, contraId: d2.id, contraNome: d2.nome };
+            d2.jogos[r] = { g: x.g2, p: x.g1, contraId: d1.id, contraNome: d1.nome };
+        });
+        moelas_recalcular();
+
+        if (moelas_rAtual < MOELAS_N_RONDAS) {
+            moelas_rAtual++;
+        } else {
+            const classif = moelas_ordenar(moelas_duplas);
+            moelas_rankingDuplas = classif.map((d, i) => ({
+                nomeDupla: d.nome,
+                jogadores: [d.p1.nome, d.p2.nome],
+                pts: MOELAS_PTS_RANKING_1O - 2 * i
+            }));
+            moelas_fase = "CONCLUIDO";
+        }
+        moelas_atualizarInterface();
+        window.scrollTo(0, 0);
+        moelas_guardar();
+    }
+
+    function moelas_voltarRonda() {
+        if (moelas_fase === "CONCLUIDO") {
+            moelas_fase = "JOGO"; moelas_rAtual = MOELAS_N_RONDAS; moelas_rankingDuplas = [];
+        } else if (moelas_rAtual > 1) {
+            moelas_rAtual--;
+        }
+        moelas_atualizarInterface();
+        window.scrollTo(0, 0);
+        moelas_guardar();
+    }
+
+    // ---------- Ranking Geral ----------
+    function moelas_enviarResultadosParaORanking() {
+        const ptsMapeados = {};
+        moelas_rankingDuplas.forEach(d => {
+            const jogadores = Array.isArray(d.jogadores) ? d.jogadores : d.nomeDupla.split(" / ");
+            jogadores.forEach(nome => { ptsMapeados[String(nome).trim()] = d.pts; });
+        });
+
+        Object.keys(ptsMapeados).forEach(nome => {
+            if (!db.listaAtletas.includes(nome)) db.listaAtletas.push(nome);
+        });
+        db.listaAtletas.sort();
+        atualizarLocal();
+        renderizarInputs();
+
+        db.listaAtletas.forEach(nome => {
+            const input = document.getElementById(`p-${idAtleta(nome)}`);
+            if (input) input.value = 0;
+        });
+        Object.entries(ptsMapeados).forEach(([nome, pts]) => {
+            const input = document.getElementById(`p-${idAtleta(nome)}`);
+            if (input) input.value = pts;
+        });
+
+        document.getElementById('formato-torneio').value = "Moelas de Natal";
+        alternarVisibilidade('ranking');
+        setTimeout(() => {
+            document.getElementById('lista-inputs').scrollIntoView({ behavior: 'smooth' });
+            alert("Pontuações do Torneio Moelas de Natal inseridas no formulário do Ranking Geral. Confirme os valores e clique em «Gravar Resultados do Torneio».");
+        }, 300);
+    }
+
+    // ---------- PDF ----------
+    function moelas_gerarPDF(isBackup = false) {
+        if (!pdfDisponivel()) return;
+        if (moelas_duplas.length !== MOELAS_N_DUPLAS) return;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'pt', 'a4');
+        const dataHoje = new Date().toLocaleDateString('pt-PT');
+        const concluido = moelas_fase === "CONCLUIDO";
+        moelas_recalcular();
+        const classif = moelas_ordenar(moelas_duplas);
+
+        doc.setFontSize(18); doc.setTextColor(26, 58, 90);
+        doc.text((isBackup ? "BACKUP - " : "RELATÓRIO FINAL - ") + "Torneio Moelas de Natal", 30, 40);
+        doc.setFontSize(10); doc.setTextColor(100);
+        doc.text(`Data: ${dataHoje} | ${concluido ? 'Torneio concluído' : 'Em curso: ronda ' + moelas_rAtual + ' de ' + MOELAS_N_RONDAS}`, 30, 55);
+
+        let y = 85;
+        if (concluido) {
+            doc.setFontSize(13); doc.setTextColor(212, 175, 55);
+            doc.text(`CAMPEÕES: ${classif[0].nome}`, 30, y); y += 20;
+            doc.setTextColor(108, 117, 125);
+            doc.text(`2º LUGAR: ${classif[1].nome}`, 30, y); y += 20;
+            doc.setTextColor(180, 83, 9);
+            doc.text(`3º LUGAR: ${classif[2].nome}`, 30, y); y += 30;
+        }
+
+        doc.setFontSize(12); doc.setTextColor(0);
+        doc.text("Classificação", 30, y);
+        const head = ['Pos', 'Dupla', 'V', 'E', 'D', 'JG', 'Dif', 'Pts'];
+        if (concluido) head.push('Pts Ranking');
+        doc.autoTable({
+            startY: y + 10,
+            head: [head],
+            body: classif.map((d, i) => {
+                const linha = [`${i + 1}º`, d.nome, d.v, d.e, d.d, d.pg, d.dif, d.pts];
+                if (concluido) linha.push(moelas_rankingDuplas[i] ? moelas_rankingDuplas[i].pts : '');
+                return linha;
+            }),
+            theme: 'grid', styles: { fontSize: 9, cellPadding: 4 }, headStyles: { fillColor: [185, 28, 28] },
+            margin: { left: 30 }
+        });
+        y = doc.lastAutoTable.finalY + 30;
+
+        const jogosRondas = [];
+        moelas_calendario.forEach((rd, idx) => {
+            let algum = false;
+            rd.jogos.forEach(([a, b]) => {
+                const A = moelas_porId(a), B = moelas_porId(b), j = A.jogos[idx];
+                if (j) { algum = true; jogosRondas.push([`Ronda ${idx + 1}`, A.nome, `${j.g} - ${j.p}`, B.nome]); }
+            });
+            if (algum) jogosRondas.push([`Ronda ${idx + 1}`, `Folga: ${moelas_porId(rd.folga).nome}`, '-', '']);
+        });
+        if (jogosRondas.length > 0) {
+            if (y > 740) { doc.addPage(); y = 40; }
+            doc.setFontSize(12); doc.setTextColor(0);
+            doc.text("Resultados por Ronda", 30, y);
+            doc.autoTable({
+                startY: y + 10,
+                head: [['Ronda', 'Equipa 1', 'Resultado', 'Equipa 2']],
+                body: jogosRondas,
+                theme: 'grid', styles: { fontSize: 9, cellPadding: 4 }, headStyles: { fillColor: [40, 167, 69] },
+                margin: { left: 30 }
+            });
+            y = doc.lastAutoTable.finalY + 20;
+        }
+
+        if (y > 810) { doc.addPage(); y = 40; }
+        doc.setFontSize(8); doc.setTextColor(150);
+        doc.text("Critérios de Desempate: 1. Pontos | 2. Jogo Direto | 3. Dif. Jogos | 4. Jogos Ganhos | 5. Idade.", 30, y);
+
+        doc.save(isBackup ? `Backup_Moelas_Natal_${dataHoje.replace(/\//g, '-')}.pdf` : `Relatorio_Moelas_Natal_${dataHoje.replace(/\//g, '-')}.pdf`);
+
+        if (!isBackup && concluido) moelas_enviarResultadosParaORanking();
+    }
+</script>
+
     <div id="modulo-ranking" class="card">
         <h1>Ranking Geral</h1>
 
@@ -1059,6 +1732,7 @@
                     <option value="Mexicano">Mexicano</option>
                     <option value="Liga dos Campeões">Liga dos Campeões</option>
                     <option value="Escada">Escada</option>
+                    <option value="Moelas de Natal">Moelas de Natal</option>
                 </select>
             </div>
         </div>
@@ -1091,6 +1765,7 @@
         document.getElementById('modulo-mexicano').classList.add('escondido');
         document.getElementById('modulo-torneiob').classList.add('escondido');
         document.getElementById('modulo-torneioc').classList.add('escondido');
+        document.getElementById('modulo-moelas').classList.add('escondido');
         document.getElementById('modulo-ranking').classList.add('escondido');
 
         document.getElementById('btn-nav-selecao').classList.remove('ativo');
@@ -1109,6 +1784,9 @@
         } else if (idModulo === 'torneioc') {
             document.getElementById('modulo-torneioc').classList.remove('escondido');
             if (document.getElementById('btn-nav-continuar').dataset.alvo === 'torneioc') document.getElementById('btn-nav-continuar').classList.add('ativo');
+        } else if (idModulo === 'moelas') {
+            document.getElementById('modulo-moelas').classList.remove('escondido');
+            if (document.getElementById('btn-nav-continuar').dataset.alvo === 'moelas') document.getElementById('btn-nav-continuar').classList.add('ativo');
         } else if (idModulo === 'ranking') {
             document.getElementById('modulo-ranking').classList.remove('escondido');
             document.getElementById('btn-nav-ranking').classList.add('ativo');
@@ -1126,6 +1804,8 @@
             alvo = 'torneioc'; rotulo = '▶ Continuar Liga';
         } else if (typeof passoEsc !== 'undefined' && passoEsc > 1) {
             alvo = 'torneiob'; rotulo = '▶ Continuar Escada';
+        } else if (typeof moelas_duplas !== 'undefined' && moelas_duplas && moelas_duplas.length > 0) {
+            alvo = 'moelas'; rotulo = '▶ Continuar Moelas de Natal';
         }
         if (alvo) {
             btn.textContent = rotulo;
@@ -2146,6 +2826,7 @@
         recuperarProgresso();     // Mexicano (única chamada — antes era executada 3x)
         initTorneioEsc();         // Escada
         torneioC_carregarEstado();// Liga
+        moelas_init();            // Moelas de Natal
         initRanking();
         renderizarListaShared();
         atualizarBotaoContinuar();
