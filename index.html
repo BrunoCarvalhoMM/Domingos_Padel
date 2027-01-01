@@ -1728,12 +1728,14 @@
         <div class="config-semana">
             <div>Data: <input type="date" id="data-torneio"></div>
             <div>Formato: 
-                <select id="formato-torneio">
+                <select id="formato-torneio" onchange="atualizarCampoFormato(true)">
                     <option value="Mexicano">Mexicano</option>
                     <option value="Liga dos Campeões">Liga dos Campeões</option>
                     <option value="Escada">Escada</option>
                     <option value="Moelas de Natal">Moelas de Natal</option>
+                    <option value="__outro__">Outro (escrever nome)…</option>
                 </select>
+                <input type="text" id="formato-torneio-outro" class="escondido" maxlength="60" placeholder="Nome do torneio" aria-label="Nome do torneio" style="padding: 6px; margin-top: 5px;">
             </div>
         </div>
 
@@ -1789,6 +1791,7 @@
             if (document.getElementById('btn-nav-continuar').dataset.alvo === 'moelas') document.getElementById('btn-nav-continuar').classList.add('ativo');
         } else if (idModulo === 'ranking') {
             document.getElementById('modulo-ranking').classList.remove('escondido');
+            atualizarCampoFormato();
             document.getElementById('btn-nav-ranking').classList.add('ativo');
         }
         if (typeof atualizarBotaoContinuar === 'function') atualizarBotaoContinuar();
@@ -2667,10 +2670,21 @@
             </div>`).join('');
     }
 
+    // Mostra o campo de nome livre apenas quando o formato escolhido é «Outro»
+    function atualizarCampoFormato(focar = false) {
+        const campo = document.getElementById('formato-torneio-outro');
+        const outro = document.getElementById('formato-torneio').value === '__outro__';
+        campo.classList.toggle('escondido', !outro);
+        if (outro && focar) campo.focus();
+    }
+
     function salvarSemana() {
         const data = document.getElementById('data-torneio').value;
-        const formato = document.getElementById('formato-torneio').value;
+        const campoOutro = document.getElementById('formato-torneio-outro');
+        let formato = document.getElementById('formato-torneio').value;
+        if (formato === '__outro__') formato = campoOutro.value.trim();
         if (!data) return alert("Escolha a data do torneio antes de gravar.");
+        if (!formato) { alert("Escreva o nome do torneio antes de gravar."); campoOutro.focus(); return; }
 
         const pontosSemana = {};
         db.listaAtletas.forEach(nome => {
@@ -2693,6 +2707,7 @@
             const input = document.getElementById(`p-${idAtleta(nome)}`);
             if (input) input.value = 0;
         });
+        campoOutro.value = "";
         alert("Resultados guardados e acumulados no Ranking com sucesso!");
         document.getElementById('tabela-ranking').scrollIntoView({ behavior: 'smooth' });
     }
