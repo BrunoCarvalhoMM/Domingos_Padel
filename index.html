@@ -173,7 +173,7 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
 
   <div id="jogar-mexicano" class="folha larga escondido">
     <button class="ligacao" onclick="mostrarJogar('inicio')">← Jogar</button>
-    <div class="jogo-topo"><h2 id="titulo-ronda"></h2><button id="btn-voltar" class="btn" onclick="voltarRonda()">Corrigir anterior</button></div>
+    <div class="jogo-topo"><h2 id="titulo-ronda"></h2><button id="btn-voltar" class="btn" onclick="pedirVoltarRonda()">Corrigir anterior</button></div>
     <div id="area-terminado" class="honra escondido"><p>Vencedor do Mexicano</p><strong class="campeao" id="mex-campeao"></strong></div>
     <div id="grid-campos" class="grid-campos"></div>
     <div class="acoes"><button id="btn-gravar-ronda" class="btn forte" onclick="processarRonda()">Gravar ronda</button><button id="mex-guardar" class="btn forte" onclick="abrirGuardar('mexicano')">Guardar no ranking</button></div>
@@ -280,6 +280,7 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
   <button data-aba="gestao" onclick="abrirAba('gestao')"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>Gestão</button>
 </nav>
 <dialog id="janela"></dialog>
+<dialog id="pergunta"></dialog>
 <div id="recado" popover="manual" class="recado escondido" role="status"></div>
 
 <script>
@@ -298,6 +299,17 @@ function avisar(texto) {
     const r = $('recado'); r.textContent = texto; r.classList.remove('escondido');
     if (r.showPopover) { if (r.matches(':popover-open')) r.hidePopover(); r.showPopover(); }   // por cima das janelas
     clearTimeout(relogioRecado); relogioRecado = setTimeout(() => { if (r.hidePopover && r.matches(':popover-open')) r.hidePopover(); r.classList.add('escondido'); }, 4500);
+}
+// Pergunta dentro da app. Devolve true só se carregar no botão de confirmar.
+function perguntar(titulo, texto, sim, nao = 'Voltar') {
+    return new Promise(responder => {
+        const d = $('pergunta');
+        d.innerHTML = `<h2>${esc(titulo)}</h2><p style="margin-top:8px">${esc(texto)}</p><div class="acoes"><button class="btn" value="nao">${esc(nao)}</button><button class="btn perigo" value="sim">${esc(sim)}</button></div>`;
+        let resposta = false;
+        d.querySelectorAll('button').forEach(b => b.onclick = () => { resposta = b.value === 'sim'; d.close(); });
+        d.onclose = () => responder(resposta);
+        d.showModal();
+    });
 }
 function pdfDisponivel() {
     if (window.jspdf && window.jspdf.jsPDF) return true;
@@ -523,7 +535,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 }
 
     function voltarRonda() {
-    if (confirm("Anular ronda anterior e corrigir?")) {
+    {
         rAtual--;
         atletasTorneio.forEach(at => { at.pontos[rAtual - 1] = 0; at.total = at.pontos.reduce((a, b) => a + b, 0); });
         historicoRondas.pop();
@@ -1767,9 +1779,9 @@ async function gravarGestao(mudancas, feito) {
     try { await servidor.gravar(mudancas); avisar(feito); return true; }
     catch (e) { console.error(e); avisar('Não foi possível gravar. Volte a entrar na gestão e tente de novo.'); return false; }
 }
-function apagarTorneio(ref) {
+async function apagarTorneio(ref) {
     const t = todosTorneios().find(x => x.ref === ref);
-    if (!t || !confirm(`Apagar «${t.formato}» de ${dataPt(t.data)}? Os pontos saem do ranking.`)) return;
+    if (!t || !await perguntar(`Apagar «${t.formato}»?`, `É o torneio de ${dataPt(t.data)}. Os pontos saem do ranking e não dá para desfazer.`, 'Apagar')) return;
     if (fila['torneios/' + ref]) { avisar('Este torneio ainda está a ser enviado. Tente daqui a pouco.'); return; }
     gravarGestao(mudancasParaApagar([t]), 'Torneio apagado.');
 }
@@ -1798,8 +1810,8 @@ function mostrarJogar(vista) {
     window.scrollTo(0, 0);
 }
 let tipoSel = 'mexicano', selecao = [], novaSelecao = true;
-function novoTorneio(tipo) {
-    if (situacao(tipo) && !confirm(`Já há um torneio ${TORNEIOS[tipo].nome} em curso. Se começar outro, perde esse. Continuar?`)) return;
+async function novoTorneio(tipo) {
+    if (situacao(tipo) && !await perguntar(`Já há um torneio ${TORNEIOS[tipo].nome} em curso`, 'Se começar outro, perde os resultados desse.', 'Começar outro')) return;
     tipoSel = tipo; selecao = selecao.slice(0, TORNEIOS[tipo].n); novaSelecao = true; abrirSelecao();
 }
 function escolherAtletas(tipo) {
@@ -1862,7 +1874,11 @@ function limparTorneio(t) {
         $('mo-seccao-torneio').classList.add('escondido'); $('mo-seccao-duplas-fixas').classList.remove('escondido');
     }
 }
-function abandonar(t) { if (confirm(`Cancelar este torneio ${TORNEIOS[t].nome}? Os resultados das rondas perdem-se.`)) { limparTorneio(t); mostrarJogar('inicio'); } }
+async function abandonar(t) {
+    if (!await perguntar(`Cancelar o torneio ${TORNEIOS[t].nome}?`, `${situacao(t)}. As duplas e os resultados perdem-se e não dá para recuperar.`, 'Sim, cancelar', 'Não, continuar')) return;
+    limparTorneio(t); mostrarJogar('inicio'); avisar('Torneio cancelado.');
+}
+async function pedirVoltarRonda() { if (await perguntar('Corrigir a ronda anterior?', 'Os resultados dessa ronda são apagados e volta a escrevê-los.', 'Corrigir')) voltarRonda(); }
 function corrigirEsc() { mostrarPassoEsc(3); renderizarTorneioEsc(); guardarProgressoEsc(); window.scrollTo(0, 0); }
 
 // Pontos para o ranking, iguais aos da app de 2026
@@ -1882,15 +1898,15 @@ function abrirGuardar(t) {
         <div class="dentro num" style="padding:0"><ol>${ordemDoDia({ pontos }).map(([n, p]) => `<li><span>${esc(n)}</span><b>${p}</b></li>`).join('')}</ol></div>
         <div class="acoes"><button class="btn" onclick="fecharJanela()">Voltar</button><button class="btn forte" onclick="guardarTorneio('${t}')">Guardar</button></div>`);
 }
-function guardarTorneio(t) {
+async function guardarTorneio(t) {
     const data = $('g-data').value, pdf = $('g-pdf').checked;
-    if (!registar(TORNEIOS[t].nome, data, pontosDoTorneio(t))) return;
+    if (!await registar(TORNEIOS[t].nome, data, pontosDoTorneio(t))) return;
     if (pdf) try { ({ mexicano: gerarPDFMex, escada: gerarPDFEsc, liga: torneioC_gerarPDF, moelas: moelas_gerarPDF })[t](); } catch (e) { console.error(e); }
     fecharJanela(); limparTorneio(t); abrirAba('ranking');
 }
-function registar(formato, data, pontos) {
+async function registar(formato, data, pontos) {
     if (!/^\d{4}-\d\d-\d\d$/.test(data)) { avisar('Escolha a data do torneio.'); return false; }
-    if (todosTorneios().some(x => x.data === data && x.formato === formato) && !confirm(`Já existe «${formato}» em ${dataPt(data)}. Guardar mesmo assim?`)) return false;
+    if (todosTorneios().some(x => x.data === data && x.formato === formato) && !await perguntar('Este torneio já existe', `Já há «${formato}» em ${dataPt(data)}. Se guardar, os pontos contam duas vezes.`, 'Guardar outra vez')) return false;
     const chave = servidor ? servidor.novaChave() : 'o' + Date.now() + Math.random().toString(36).slice(2, 8);
     epoca = data.slice(0, 4);
     acrescentar('torneios/' + chave, { data, formato, pontos });
@@ -1922,11 +1938,11 @@ function novoManual() {
 }
 function lerManual() { const p = {}; nomesManual.forEach((n, i) => { const v = Math.min(100, parseInt($('man-' + i).value) || 0); if (v > 0) p[n] = v; }); return p; }
 function contarManual() { const n = Object.keys(lerManual()).length; $('man-conta').innerHTML = `${n}<small>${n === 1 ? 'atleta com pontos' : 'atletas com pontos'}</small>`; }
-function guardarManual() {
+async function guardarManual() {
     const nome = $('man-nome').value.trim(), pontos = lerManual();
     if (!nome) { avisar('Escreva o nome do torneio.'); return $('man-nome').focus(); }
     if (!Object.keys(pontos).length) return avisar('Dê pontos a pelo menos um atleta.');
-    if (registar(nome, $('man-data').value, pontos)) abrirAba('ranking');
+    if (await registar(nome, $('man-data').value, pontos)) abrirAba('ranking');
 }
 
 // ===================== GESTÃO (com palavra-passe) =====================
@@ -2000,7 +2016,7 @@ async function gravarAtleta(id) {
 }
 async function apagarAtleta(id) {
     const a = nuvem.privados.find(x => x.id === id);
-    if (!confirm(`Apagar ${a.nome} da lista de atletas? Os pontos já ganhos ficam no ranking.`)) return;
+    if (!await perguntar(`Apagar ${a.nome}?`, 'Sai da lista de atletas. Os pontos já ganhos ficam no ranking.', 'Apagar')) return;
     if (await gravarGestao(mudancasAtletas(nuvem.privados.filter(x => x.id !== id)), 'Atleta apagado.')) fecharJanela();
 }
 function exportarBackup() {
@@ -2018,7 +2034,7 @@ async function importarBackup(el) {
         if (!Array.isArray(r.historico) || !Array.isArray(r.listaAtletas) || !r.historico.every(t => t && t.data && t.formato && t.pontos)) throw 0;
     } catch (e) { return avisar('Este ficheiro não é um backup válido.'); }
     if (Object.keys(fila).length) return avisar('Há registos por enviar. Espere que a app fique sincronizada.');
-    if (!confirm(`Restaurar o backup com ${r.historico.length} torneios? Substitui todos os dados atuais.`)) return;
+    if (!await perguntar('Restaurar este backup?', `Tem ${r.historico.length} torneios e substitui todos os dados atuais.`, 'Restaurar')) return;
     gravarGestao({ dados_padel: { listaAtletas: r.listaAtletas, historico: r.historico }, torneios: null, ...(atletas.length ? mudancasAtletas(atletas) : {}) }, 'Backup restaurado.');
 }
 function pedirApagarEpoca() {
@@ -2052,7 +2068,7 @@ function retomarTorneios() {
 }
 window.alert = avisar;
 document.addEventListener('focusin', e => { if (e.target.type === 'number') e.target.select(); });
-atualizarTudo(); retomarTorneios(); abrirAba(Object.keys(TORNEIOS).some(situacao) ? 'jogar' : 'ranking');
+atualizarTudo(); retomarTorneios(); abrirAba('jogar');
 
 try { servidor = window.PADEL_DEMO ? criarServidorDemo(window.PADEL_DEMO) : criarServidorFirebase(); } catch (e) { console.error(e); }
 if (!servidor) mostrarSync(false);
