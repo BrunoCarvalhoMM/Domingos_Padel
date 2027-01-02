@@ -317,6 +317,8 @@ function perguntar(titulo, texto, sim, nao = 'Voltar') {
         d.showModal();
     });
 }
+let dataPDF = '';   // data do torneio a usar no PDF; vazia = hoje
+const diaPDF = () => dataPt(dataPDF || hoje());
 function pdfDisponivel() {
     if (window.jspdf && window.jspdf.jsPDF) return true;
     avisar('Não foi possível criar o PDF. Ligue-se à internet e abra a app de novo.');
@@ -566,8 +568,8 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 
         doc.setFontSize(10);
         doc.setTextColor(100);
-        const dataAtual = new Date().toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
-        doc.text("Gerado a: " + dataAtual, 40, 70);
+        const dataAtual = diaPDF();
+        doc.text("Data do torneio: " + dataAtual, 40, 70);
 
         const dadosTabela = [...atletasTorneio]
             .sort((a, b) => a.posicao - b.posicao)
@@ -602,7 +604,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             finalY = doc.lastAutoTable.finalY + 25;
         });
 
-        doc.save("Torneio_Mexicano_Final.pdf");
+        doc.save(`Torneio_Mexicano_${dataAtual.replace(/\//g, '-')}.pdf`);
 
     }
 
@@ -816,7 +818,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         if (!pdfDisponivel()) return;
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
-        const dataAtual = new Date().toLocaleDateString('pt-PT');
+        const dataAtual = diaPDF();
 
         doc.setFontSize(10);
         doc.setTextColor(100);
@@ -1112,7 +1114,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         if (!pdfDisponivel()) return;
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('p', 'pt', 'a4');
-        const dataHoje = new Date().toLocaleDateString('pt-PT');
+        const dataHoje = diaPDF();
         
         doc.setFontSize(18); doc.setTextColor(26, 58, 90);
         doc.text((isBackup ? "BACKUP LIGA DOS CAMPEÕES: " : "RELATÓRIO FINAL LIGA DOS CAMPEÕES: ") + "Torneio Padel", 30, 40);
@@ -1196,7 +1198,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         doc.setFontSize(8); doc.setTextColor(150);
         doc.text("Critérios de Desempate: 1. Pontos | 2. Jogo Direto | 3. Dif. Jogos | 4. Jogos Ganhos | 5. Idade.", 30, 815);
 
-        doc.save(isBackup ? `Backup_Liga_${dataHoje}.pdf` : `Relatorio_Liga_dos_Campeoes.pdf`);
+        doc.save(isBackup ? `Backup_Liga_${dataHoje.replace(/\//g, '-')}.pdf` : `Liga_dos_Campeoes_${dataHoje.replace(/\//g, '-')}.pdf`);
     }
 
 // ===================== MOELAS DE NATAL =====================
@@ -1521,7 +1523,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         if (moelas_duplas.length !== MOELAS_N_DUPLAS) return;
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF('p', 'pt', 'a4');
-        const dataHoje = new Date().toLocaleDateString('pt-PT');
+        const dataHoje = diaPDF();
         const concluido = moelas_fase === "CONCLUIDO";
         moelas_recalcular();
         const classif = moelas_ordenar(moelas_duplas);
@@ -1591,6 +1593,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 // ===================== DADOS =====================
 // dados_padel       arquivo da app antiga (2026)      público: ler
 // torneios/{id}     um registo por torneio            público: ler e acrescentar
+// detalhes/{id}     rondas e duplas, para refazer o PDF público: ler e acrescentar
 // atletas_publicos  { nome, ordem }                   público: ler e acrescentar só o nome
 // base_atletas      { id, nome, data }                só gestão
 const CHAVE_CACHE = 'padel_cache_v2', CHAVE_FILA = 'padel_fila_v2';
@@ -1626,6 +1629,7 @@ function criarServidorFirebase() {
     const bd = firebase.database();
     return {
         ouvir: (caminho, fn) => { const r = bd.ref(caminho); r.on('value', s => fn(s.val()), e => console.warn('Leitura recusada:', caminho, e.code)); return () => r.off(); },
+        ler: caminho => bd.ref(caminho).once('value').then(s => s.val()),
         gravar: mudancas => bd.ref().update(mudancas),
         novaChave: () => bd.ref('torneios').push().key,
         entrar: senha => firebase.auth().signInWithEmailAndPassword(GESTOR, senha),
@@ -1639,6 +1643,7 @@ function criarServidorDemo(dados) {
     const no = c => c.split('/').reduce((o, k) => o == null ? o : o[k], dados);
     return {
         ouvir: (c, fn) => { const o = [c, fn]; ouvintes.push(o); setTimeout(() => fn(c === '.info/connected' ? true : no(c) ?? null)); return () => ouvintes.splice(ouvintes.indexOf(o), 1); },
+        ler: async c => no(c) ?? null,
         gravar: async m => {
             for (const [c, v] of Object.entries(m)) {
                 const p = c.split('/'), k = p.pop(); let o = dados;
@@ -1656,14 +1661,10 @@ function criarServidorDemo(dados) {
 function guardarCache() { escrever(CHAVE_CACHE, { legado: nuvem.legado, torneios: nuvem.torneios, atletas: nuvem.atletas }); }
 function enviarFila() {
     if (!servidor) return;
-    Object.entries(fila).forEach(([caminho, valor]) => servidor.gravar({ [caminho]: valor })
-        .then(() => { delete fila[caminho]; escrever(CHAVE_FILA, fila); mostrarSync(ligado); })
-        .catch(e => {
-            // Recusado por já existir: a gravação anterior chegou, só se perdeu a confirmação.
-            const [no, id] = caminho.split('/'), la = no === 'torneios' ? nuvem.torneios : nuvem.atletas || {};
-            if (la[id]) { delete fila[caminho]; escrever(CHAVE_FILA, fila); mostrarSync(ligado); }
-            else console.warn('Ainda por enviar:', caminho, e.code);
-        }));
+    const tirar = c => { delete fila[c]; escrever(CHAVE_FILA, fila); mostrarSync(ligado); };
+    Object.entries(fila).forEach(([caminho, valor]) => servidor.gravar({ [caminho]: valor }).then(() => tirar(caminho))
+        // Recusado por já existir: a gravação anterior chegou, só se perdeu a confirmação.
+        .catch(e => servidor.ler(caminho).then(v => v ? tirar(caminho) : console.warn('Ainda por enviar:', caminho, e.code))));
 }
 function acrescentar(caminho, valor) { fila[caminho] = valor; escrever(CHAVE_FILA, fila); mostrarSync(ligado); enviarFila(); atualizarTudo(); }
 const daFila = no => Object.fromEntries(Object.entries(fila).filter(([c]) => c.startsWith(no + '/')).map(([c, v]) => [c.slice(no.length + 1), v]));
@@ -1779,14 +1780,14 @@ function desenharHistorico() {
     $('hist-lista').innerHTML = ts.map(t => {
         const o = ordemDoDia(t), [, m, d] = t.data.split('-');
         return `<details class="cartao"><summary><span class="dia"><b>${esc(d)}</b><small>${MESES[m - 1] || ''}</small></span><span><b>${esc(t.formato)}</b><br><small class="nota">Venceu ${esc(o.filter(x => x[1] === o[0][1]).map(x => x[0]).join(' e '))}</small></span></summary>
-        <div class="dentro num"><ol>${o.map(([n, p]) => `<li><span>${esc(n)}</span><b>${esc(p)}</b></li>`).join('')}</ol>${gestao ? `<button class="btn perigo" data-ref="${esc(t.ref)}" onclick="apagarTorneio(this.dataset.ref)">Apagar torneio</button>` : ''}</div></details>`;
+        <div class="dentro num"><ol>${o.map(([n, p]) => `<li><span>${esc(n)}</span><b>${esc(p)}</b></li>`).join('')}</ol><div class="acoes"><button class="btn" data-ref="${esc(t.ref)}" onclick="pdfDoHistorico(this.dataset.ref)">Descarregar PDF</button>${gestao ? `<button class="btn perigo" data-ref="${esc(t.ref)}" onclick="apagarTorneio(this.dataset.ref)">Apagar torneio</button>` : ''}</div></div></details>`;
     }).join('');
 }
 function mudancasParaApagar(torneios) {
     const refs = new Set(torneios.map(t => t.ref)), m = {};
     const resto = nuvem.legado.historico.filter((t, i) => !refs.has('L' + i));
     if (resto.length !== nuvem.legado.historico.length) m['dados_padel/historico'] = resto;
-    refs.forEach(r => { if (r[0] !== 'L' || nuvem.torneios[r]) m['torneios/' + r] = null; });
+    refs.forEach(r => { if (r[0] !== 'L' || nuvem.torneios[r]) { m['torneios/' + r] = null; m['detalhes/' + r] = null; } });
     return m;
 }
 async function gravarGestao(mudancas, feito) {
@@ -1799,6 +1800,53 @@ async function apagarTorneio(ref) {
     if (!t || !await perguntar(`Apagar «${t.formato}»?`, `É o torneio de ${dataPt(t.data)}. Os pontos saem do ranking e não dá para desfazer.`, 'Apagar')) return;
     if (fila['torneios/' + ref]) { avisar('Este torneio ainda está a ser enviado. Tente daqui a pouco.'); return; }
     gravarGestao(mudancasParaApagar([t]), 'Torneio apagado.');
+}
+
+// O que cada PDF precisa, sem dados pessoais. Guarda-se com o torneio e serve para refazer o PDF mais tarde.
+const soNome = d => ({ nome: d.nome });
+function detalheDoTorneio(t) {
+    if (t === 'mexicano') return { atletas: atletasTorneio.map(({ nome, total, posicao }) => ({ nome, total, posicao })), rondas: historicoRondas };
+    if (t === 'escada') return { ranking: rankingDuplasEsc, ronda1: ronda1Esc, resultados: resultadosPDFEsc, campeao: vencedorGlobalEsc, candido: candidoGlobalEsc, variante: varianteEsc };
+    if (t === 'liga') return { duplas: torneioC_duplas.map(({ id, nome, jogos }) => ({ id, nome, jogos })), ranking: torneioC_rankingDuplas,
+        meias: torneioC_resultadosMeias.map(m => ({ ...m, venc: soNome(m.venc), perd: soNome(m.perd) })),
+        finais: torneioC_resultadosFinais.map(f => ({ ...f, vencedor: soNome(f.vencedor), perdedor: soNome(f.perdedor) })) };
+    return { duplas: moelas_duplas, calendario: moelas_calendario, ranking: moelas_rankingDuplas };
+}
+// Põe um torneio antigo no lugar do atual só enquanto cria o PDF; o que estiver em curso fica como estava.
+function pdfDoDetalhe(t, d, data) {
+    const antes = { mexicano: [atletasTorneio, historicoRondas, rAtual], escada: [rankingDuplasEsc, ronda1Esc, resultadosPDFEsc, vencedorGlobalEsc, candidoGlobalEsc, varianteEsc],
+        liga: [torneioC_duplas, torneioC_rankingDuplas, torneioC_resultadosMeias, torneioC_resultadosFinais, torneioC_fase], moelas: [moelas_duplas, moelas_calendario, moelas_rankingDuplas, moelas_fase] }[t];
+    const por = {
+        mexicano: v => [atletasTorneio, historicoRondas, rAtual] = v,
+        escada: v => [rankingDuplasEsc, ronda1Esc, resultadosPDFEsc, vencedorGlobalEsc, candidoGlobalEsc, varianteEsc] = v,
+        liga: v => [torneioC_duplas, torneioC_rankingDuplas, torneioC_resultadosMeias, torneioC_resultadosFinais, torneioC_fase] = v,
+        moelas: v => [moelas_duplas, moelas_calendario, moelas_rankingDuplas, moelas_fase] = v
+    }[t];
+    const novo = { mexicano: () => [d.atletas, d.rondas, 10], escada: () => [d.ranking, d.ronda1, d.resultados, d.campeao, d.candido, d.variante],
+        liga: () => [d.duplas, d.ranking, d.meias, d.finais, 'CONCLUIDO'], moelas: () => [d.duplas, d.calendario, d.ranking, 'CONCLUIDO'] }[t]();
+    try { por(novo); dataPDF = data; ({ mexicano: gerarPDFMex, escada: gerarPDFEsc, liga: torneioC_gerarPDF, moelas: moelas_gerarPDF })[t](); }
+    finally { por(antes); dataPDF = ''; }
+}
+function pdfSimples(t) {
+    const doc = new window.jspdf.jsPDF();
+    doc.setFontSize(20); doc.setTextColor(15, 34, 56); doc.text(t.formato, 15, 20);
+    doc.setFontSize(10); doc.setTextColor(100); doc.text(`Data do torneio: ${dataPt(t.data)}`, 15, 27);
+    const o = ordemDoDia(t);
+    doc.autoTable({ startY: 33, head: [['Lugar', 'Jogador', 'Pontos']], body: o.map(([n, p]) => [`${o.findIndex(x => x[1] === p) + 1}º`, n, p]), theme: 'grid', headStyles: { fillColor: [15, 34, 56] } });
+    doc.save(`${semAcentos(t.formato).replace(/[^a-z0-9]+/g, '_')}_${dataPt(t.data).replace(/\//g, '-')}.pdf`);
+}
+async function pdfDoHistorico(ref) {
+    const t = todosTorneios().find(x => x.ref === ref);
+    if (!t || !pdfDisponivel()) return;
+    let det = null;
+    if (!/^L\d+$/.test(ref)) {
+        det = fila['detalhes/' + ref];
+        if (!det) {
+            if (!ligado) return avisar('É preciso internet para ir buscar este torneio.');
+            try { det = await servidor.ler('detalhes/' + ref); } catch (e) { console.warn(e.code); return avisar('Não foi possível ir buscar este torneio. Tente de novo.'); }
+        }
+    }
+    if (det) pdfDoDetalhe(det.tipo, JSON.parse(det.dados), t.data); else pdfSimples(t);
 }
 
 // ===================== JOGAR =====================
@@ -1929,16 +1977,18 @@ function abrirGuardar(t) {
 }
 async function guardarTorneio(t) {
     const data = $('g-data').value, pdf = $('g-pdf').checked;
-    if (!await registar(nomeDe(t), data, pontosDoTorneio(t))) return;
-    if (pdf) try { ({ mexicano: gerarPDFMex, escada: gerarPDFEsc, liga: torneioC_gerarPDF, moelas: moelas_gerarPDF })[t](); } catch (e) { console.error(e); }
+    const detalhe = { tipo: t, dados: JSON.stringify(detalheDoTorneio(t)) };
+    if (!await registar(nomeDe(t), data, pontosDoTorneio(t), detalhe)) return;
+    if (pdf && pdfDisponivel()) try { pdfDoDetalhe(t, JSON.parse(detalhe.dados), data); } catch (e) { console.error(e); }
     fecharJanela(); limparTorneio(t); abrirAba('ranking');
 }
-async function registar(formato, data, pontos) {
+async function registar(formato, data, pontos, detalhe) {
     if (!/^\d{4}-\d\d-\d\d$/.test(data)) { avisar('Escolha a data do torneio.'); return false; }
     if (todosTorneios().some(x => x.data === data && x.formato === formato) && !await perguntar('Este torneio já existe', `Já há «${formato}» em ${dataPt(data)}. Se guardar, os pontos contam duas vezes.`, 'Guardar outra vez')) return false;
     const chave = servidor ? servidor.novaChave() : 'o' + Date.now() + Math.random().toString(36).slice(2, 8);
     epoca = data.slice(0, 4);
     acrescentar('torneios/' + chave, { data, formato, pontos });
+    if (detalhe) acrescentar('detalhes/' + chave, detalhe);
     avisar('Torneio guardado no ranking.');
     return true;
 }
@@ -2048,12 +2098,15 @@ async function apagarAtleta(id) {
     if (!await perguntar(`Apagar ${a.nome}?`, 'Sai da lista de atletas. Os pontos já ganhos ficam no ranking.', 'Apagar')) return;
     if (await gravarGestao(mudancasAtletas(nuvem.privados.filter(x => x.id !== id)), 'Atleta apagado.')) fecharJanela();
 }
-function exportarBackup() {
-    const historico = todosTorneios().map(({ data, formato, pontos }) => ({ data, formato, pontos })).sort((a, b) => a.data.localeCompare(b.data));
+async function exportarBackup() {
+    let det;
+    try { if (!ligado) throw 0; det = await servidor.ler('detalhes') || {}; } catch (e) { avisar('É preciso internet para fazer o backup.'); return false; }
+    const historico = todosTorneios().map(({ data, formato, pontos, ref }) => ({ data, formato, pontos, ...(det[ref] ? { detalhe: det[ref] } : {}) })).sort((a, b) => a.data.localeCompare(b.data));
     const nomes = [...new Set([...nuvem.legado.listaAtletas, ...historico.flatMap(t => Object.keys(t.pontos))])].sort((a, b) => a.localeCompare(b, 'pt'));
     const url = URL.createObjectURL(new Blob([JSON.stringify({ ranking: { listaAtletas: nomes, historico }, atletas: nuvem.privados, exportado: new Date().toISOString() }, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = `backup_padel_${hoje()}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
 }
 async function importarBackup(el) {
     const f = el.files[0]; el.value = ''; if (!f) return;
@@ -2064,7 +2117,10 @@ async function importarBackup(el) {
     } catch (e) { return avisar('Este ficheiro não é um backup válido.'); }
     if (Object.keys(fila).length) return avisar('Há registos por enviar. Espere que a app fique sincronizada.');
     if (!await perguntar('Restaurar este backup?', `Tem ${r.historico.length} torneios e substitui todos os dados atuais.`, 'Restaurar')) return;
-    gravarGestao({ dados_padel: { listaAtletas: r.listaAtletas, historico: r.historico }, torneios: null, ...(atletas.length ? mudancasAtletas(atletas) : {}) }, 'Backup restaurado.');
+    // Os torneios com detalhe voltam a ter registo próprio, para continuarem a dar o PDF completo.
+    const torneios = {}, detalhes = {};
+    r.historico.filter(t => t.detalhe).forEach((t, i) => { const k = 'r' + Date.now() + 'x' + i; torneios[k] = { data: t.data, formato: t.formato, pontos: t.pontos }; detalhes[k] = t.detalhe; });
+    gravarGestao({ dados_padel: { listaAtletas: r.listaAtletas, historico: r.historico.filter(t => !t.detalhe) }, torneios, detalhes, ...(atletas.length ? mudancasAtletas(atletas) : {}) }, 'Backup restaurado.');
 }
 function pedirApagarEpoca() {
     const anos = [...new Set(todosTorneios().map(anoDe))].sort().reverse();
@@ -2077,7 +2133,7 @@ function pedirApagarEpoca() {
 async function apagarEpoca() {
     const ano = $('ap-ano').value;
     if (Object.keys(fila).length) return avisar('Há registos por enviar. Espere que a app fique sincronizada.');
-    exportarBackup();
+    if (!await exportarBackup()) return;
     if (await gravarGestao(mudancasParaApagar(torneiosDaEpoca(ano)), `Época ${ano} apagada.`)) fecharJanela();
 }
 
