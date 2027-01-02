@@ -162,8 +162,14 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
     <div id="formatos"></div>
   </div>
 
+  <div id="jogar-outros" class="folha escondido">
+    <button class="ligacao" onclick="mostrarJogar('inicio')">← Jogar</button>
+    <h2>Outros torneios</h2>
+    <div id="outros-lista"></div>
+  </div>
+
   <div id="jogar-atletas" class="folha com-barra escondido">
-    <button class="ligacao" onclick="mostrarJogar('inicio')">← Formatos</button>
+    <button class="ligacao" onclick="mostrarJogar('inicio')">← Jogar</button>
     <h2 id="sel-titulo"></h2>
     <div class="fichas" id="sel-fichas"></div>
     <input type="search" class="campo-txt" id="sel-procura" placeholder="Procurar atleta" aria-label="Procurar atleta" oninput="desenharSelecao()">
@@ -185,7 +191,7 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
   <div id="jogar-escada" class="folha larga escondido">
     <button class="ligacao" onclick="mostrarJogar('inicio')">← Jogar</button>
     <div id="esc-passo-duplas-fixas">
-      <h2>Escada: duplas fixas</h2><p class="nota">Opcional. Os restantes jogadores são sorteados.</p>
+      <h2><span class="nome-eskada">Eskada</span>: duplas fixas</h2><p class="nota">Opcional. Os restantes jogadores são sorteados.</p>
       <div class="box-fixas"><select id="esc-select-fixo-1" aria-label="Jogador 1"></select><select id="esc-select-fixo-2" aria-label="Jogador 2"></select><button class="btn" onclick="adicionarDuplaFixaEsc()">Juntar dupla</button></div>
       <div id="esc-lista-duplas-fixas"></div>
       <div class="acoes"><button class="btn" onclick="escolherAtletas('escada')">Alterar atletas</button><button class="btn forte" onclick="gerarSorteioRonda1Esc()">Sortear e começar</button></div>
@@ -198,7 +204,7 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
       <div class="acoes"><button class="btn forte" onclick="finalizarTorneioEsc()">Terminar torneio</button></div>
     </div>
     <div id="esc-passo-4" class="escondido">
-      <div class="honra"><p>Campeões da Escada</p><strong class="campeao" id="esc-nome-campeao"></strong><p>Taça Cândido</p><strong id="esc-nome-candido"></strong></div>
+      <div class="honra"><p>Campeões da <span class="nome-eskada">Eskada</span></p><strong class="campeao" id="esc-nome-campeao"></strong><p>Supertaça Cândido Oliveira</p><strong id="esc-nome-candido"></strong></div>
       <div class="acoes"><button class="btn forte" onclick="abrirGuardar('escada')">Guardar no ranking</button><button class="btn" onclick="corrigirEsc()">Corrigir resultados</button></div>
       <div class="card"><table class="tabela-ranking"><thead><tr><th>Lugar</th><th>Dupla</th><th>Pontos</th></tr></thead><tbody id="esc-corpo-ranking"></tbody></table></div>
       <div class="acoes"><button class="btn" onclick="gerarPDFEsc()">PDF do torneio</button></div>
@@ -218,7 +224,7 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
       <div class="jogo-topo"><h2 id="c-titulo-fase"></h2><button id="c-btn-voltar-ronda" class="btn" onclick="torneioC_voltarRonda()">Corrigir anterior</button></div>
       <div id="c-grid-campos" class="grid-campos"></div>
       <div id="c-area-conclusao" class="escondido">
-        <div class="honra"><p>Campeões da Liga dos Campeões</p><strong class="campeao" id="c-lbl-campeao"></strong><p>Liga Europa</p><strong id="c-lbl-europa"></strong><p>Taça Cândido</p><strong id="c-lbl-candido"></strong></div>
+        <div class="honra"><p>Campeões da Liga dos Campeões</p><strong class="campeao" id="c-lbl-campeao"></strong><p>Liga Europa</p><strong id="c-lbl-europa"></strong><p>Supertaça Cândido Oliveira</p><strong id="c-lbl-candido"></strong></div>
         <div class="acoes"><button class="btn forte" onclick="abrirGuardar('liga')">Guardar no ranking</button></div>
         <div class="card"><table class="tabela-ranking"><tbody id="c-corpo-ranking"></tbody></table></div>
       </div>
@@ -259,9 +265,9 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
   </div>
 
   <div id="jogar-manual" class="folha com-barra escondido">
-    <button class="ligacao" onclick="mostrarJogar('inicio')">← Jogar</button>
+    <button class="ligacao" onclick="mostrarJogar('outros')">← Outros torneios</button>
     <h2>Lançar pontos à mão</h2>
-    <label class="rot" for="man-nome">Nome do torneio</label><input class="campo-txt" id="man-nome" maxlength="60" list="man-nomes" placeholder="Ex.: Torneio de Verão"><datalist id="man-nomes"><option>Mexicano<option>Escada<option>Liga dos Campeões<option>Moelas de Natal</datalist>
+    <label class="rot" for="man-nome">Nome do torneio</label><input class="campo-txt" id="man-nome" maxlength="60" list="man-nomes" placeholder="Ex.: Torneio de Verão"><datalist id="man-nomes"><option>Mexicano<option>Eskada<option>Eskada Rolante<option>Liga dos Campeões<option>Moelas de Natal</datalist>
     <label class="rot" for="man-data">Data</label><input class="campo-txt" type="date" id="man-data">
     <label class="rot" for="man-procura">Pontos por atleta</label><input type="search" class="campo-txt" id="man-procura" placeholder="Procurar atleta" oninput="filtrarManual()">
     <ul class="lista" id="man-lista"></ul>
@@ -598,6 +604,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
     let selecionadosEsc = [], duplasFixasManuaisEsc = [], duplasFinalEsc = [], ronda1Esc = [];
     let finalEsc = [0,1,2,3].map(() => ({ d1: "", d2: "", r1: 0, r2: 0 }));
     let rankingDuplasEsc = [], resultadosPDFEsc = [], vencedorGlobalEsc = "", candidoGlobalEsc = "";
+    let varianteEsc = 'Eskada';          // ou 'Eskada Rolante'
     let passoEsc = 1;                   // 1 sem torneio | 2 duplas fixas | 3 torneio | 4 final
     const CHAVE_ESCADA = 'padel_escada_v1';
     function lerFinalEsc() {
@@ -619,7 +626,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             localStorage.setItem(CHAVE_ESCADA, JSON.stringify({
                 selecionados: selecionadosEsc, fixas: duplasFixasManuaisEsc, duplas: duplasFinalEsc,
                 ronda1: ronda1Esc, final: finalEsc, passo: passoEsc, ranking: rankingDuplasEsc,
-                resultados: resultadosPDFEsc, campeao: vencedorGlobalEsc, candido: candidoGlobalEsc
+                resultados: resultadosPDFEsc, campeao: vencedorGlobalEsc, candido: candidoGlobalEsc, variante: varianteEsc
             }));
         } catch (e) { console.warn("Falha ao gravar o Torneio Escada:", e); }
     }
@@ -639,6 +646,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         resultadosPDFEsc = d.resultados || [];
         vencedorGlobalEsc = d.campeao || "";
         candidoGlobalEsc = d.candido || "";
+        varianteEsc = d.variante || 'Eskada';
 
         renderizarFixasEsc();
 
@@ -649,6 +657,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 
     function mostrarPassoEsc(n) {
         passoEsc = n;
+        document.querySelectorAll('.nome-eskada').forEach(e => e.textContent = varianteEsc);
         const mapa = { 2: 'esc-passo-duplas-fixas', 3: 'esc-passo-torneio', 4: 'esc-passo-4' };
         Object.values(mapa).forEach(id => document.getElementById(id).classList.add('escondido'));
         document.getElementById(mapa[n]).classList.remove('escondido');
@@ -809,12 +818,12 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 
         doc.setFontSize(20);
         doc.setTextColor(75, 44, 130);
-        doc.text("RELATÓRIO FINAL - TORNEIO ESCADA", 15, 20);
+        doc.text(`RELATÓRIO FINAL - ${varianteEsc.toUpperCase()}`, 15, 20);
 
         doc.setFontSize(14);
         doc.setTextColor(0, 0, 0);
         doc.text(`CAMPEÕES: ${vencedorGlobalEsc}`, 15, 30);
-        doc.text(`TAÇA CÂNDIDO: ${candidoGlobalEsc}`, 15, 38);
+        doc.text(`SUPERTAÇA CÂNDIDO OLIVEIRA: ${candidoGlobalEsc}`, 15, 38);
 
         doc.autoTable({
             startY: 45,
@@ -843,7 +852,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             headStyles: { fillColor: [75, 44, 130] }
         });
 
-        doc.save(`Torneio_Escada_${dataAtual.replace(/\//g, '-')}.pdf`);
+        doc.save(`Torneio_${varianteEsc.replace(" ", "_")}_${dataAtual.replace(/\//g, '-')}.pdf`);
     }
 
 // ===================== LIGA DOS CAMPEÕES =====================
@@ -984,7 +993,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             campos.push(torneioC_addCampo("FINAL LIGA CAMPEÕES", torneioC_resultadosMeias[0].venc, torneioC_resultadosMeias[1].venc, 0, "bg-champions"));
             campos.push(torneioC_addCampo("FINAL LIGA EUROPA", torneioC_resultadosMeias[2].venc, torneioC_resultadosMeias[3].venc, 1, "bg-europa"));
             campos.push(torneioC_addCampo("FINAL LIGA CONFERÊNCIA", torneioC_resultadosMeias[0].perd, torneioC_resultadosMeias[1].perd, 2, "bg-finalistas"));
-            campos.push(torneioC_addCampo("TAÇA CÂNDIDO", torneioC_resultadosMeias[2].perd, torneioC_resultadosMeias[3].perd, 3, "bg-candido"));
+            campos.push(torneioC_addCampo("SUPERTAÇA CÂNDIDO OLIVEIRA", torneioC_resultadosMeias[2].perd, torneioC_resultadosMeias[3].perd, 3, "bg-candido"));
             document.getElementById('c-btn-gravar').textContent = "Terminar torneio";
         }
         else if(torneioC_fase === "CONCLUIDO") {
@@ -1071,7 +1080,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
                 if (a === b) return alert(`Empate no Campo ${i+1}. Nas finais é obrigatório haver vencedor — jogue o desempate e registe o resultado final.`);
             }
             torneioC_resultadosFinais = [];
-            let ligas = ["FINAL LIGA CAMPEÕES", "FINAL LIGA EUROPA", "FINAL LIGA CONFERÊNCIA", "TAÇA CÂNDIDO"];
+            let ligas = ["FINAL LIGA CAMPEÕES", "FINAL LIGA EUROPA", "FINAL LIGA CONFERÊNCIA", "SUPERTAÇA CÂNDIDO OLIVEIRA"];
             let d1Arr = [torneioC_resultadosMeias[0].venc, torneioC_resultadosMeias[2].venc, torneioC_resultadosMeias[0].perd, torneioC_resultadosMeias[2].perd];
             let d2Arr = [torneioC_resultadosMeias[1].venc, torneioC_resultadosMeias[3].venc, torneioC_resultadosMeias[1].perd, torneioC_resultadosMeias[3].perd];
             for(let i=0; i<4; i++) {
@@ -1112,7 +1121,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             doc.setTextColor(255, 140, 0);
             doc.text(`VENCEDORES LIGA EUROPA: ${torneioC_resultadosFinais[1].vencedor.nome}`, 30, currentY); currentY += 20;
             doc.setTextColor(92, 184, 92);
-            doc.text(`VENCEDORES TAÇA CÂNDIDO: ${torneioC_resultadosFinais[3].perdedor.nome}`, 30, currentY); currentY += 30;
+            doc.text(`VENCEDORES SUPERTAÇA CÂNDIDO OLIVEIRA: ${torneioC_resultadosFinais[3].perdedor.nome}`, 30, currentY); currentY += 30;
         }
 
         if (torneioC_rankingDuplas.length > 0) {
@@ -1789,30 +1798,43 @@ async function apagarTorneio(ref) {
 // ===================== JOGAR =====================
 const TORNEIOS = {
     mexicano: { nome: 'Mexicano', n: 16, texto: '9 rondas individuais. Os pares mudam conforme a classificação.', chave: 'torneio_mexicano_save' },
-    escada: { nome: 'Escada', n: 16, texto: 'Duplas. Uma ronda sorteada e uma ronda final por campos.', chave: 'padel_escada_v1' },
+    escada: { nome: 'Eskada', n: 16, texto: 'Duplas. Uma ronda sorteada e uma ronda final por campos.', chave: 'padel_escada_v1' },
     liga: { nome: 'Liga dos Campeões', n: 16, texto: 'Duplas. Dois grupos, meias-finais e finais.', chave: 'padel_save_v13' },
     moelas: { nome: 'Moelas de Natal', n: 18, texto: 'Duplas. Todos contra todos em 9 rondas.', chave: 'padel_moelas_v1' }
 };
+// A Eskada e a Eskada Rolante jogam-se da mesma forma; só muda o nome.
+const nomeDe = t => t === 'escada' ? varianteEsc : TORNEIOS[t].nome;
 function situacao(tipo) {
     if (tipo === 'mexicano') return atletasTorneio.length ? (rAtual > 9 ? 'Terminado, falta guardar' : `Ronda ${rAtual} de 9`) : '';
     if (tipo === 'escada') return passoEsc > 1 ? ['', '', 'A formar duplas', 'Em jogo', 'Terminado, falta guardar'][passoEsc] : '';
     if (tipo === 'liga') return torneioC_duplas.length ? ({ GRUPOS: `Grupos, ronda ${torneioC_rAtual}`, MEIAS: 'Meias-finais', FINAIS: 'Finais', CONCLUIDO: 'Terminado, falta guardar' })[torneioC_fase] : '';
     return moelas_duplas.length ? (moelas_fase === 'CONCLUIDO' ? 'Terminado, falta guardar' : `Ronda ${moelas_rAtual} de 9`) : '';
 }
+const cartaoFormato = k => `<button class="formato" onclick="novoTorneio('${k}')"><b>${TORNEIOS[k].nome}<i>${TORNEIOS[k].n} atletas</i></b><span>${TORNEIOS[k].texto}</span></button>`;
 function mostrarJogar(vista) {
-    ['inicio', 'atletas', 'mexicano', 'escada', 'liga', 'moelas', 'manual'].forEach(v => $('jogar-' + v).classList.toggle('escondido', v !== vista));
+    ['inicio', 'outros', 'atletas', 'mexicano', 'escada', 'liga', 'moelas', 'manual'].forEach(v => $('jogar-' + v).classList.toggle('escondido', v !== vista));
     if (vista === 'inicio') {
         const curso = Object.keys(TORNEIOS).filter(situacao);
-        $('em-curso').innerHTML = curso.length ? `<h2>Em curso</h2>${curso.map(t => `<button class="formato curso" onclick="mostrarJogar('${t}')"><b>${TORNEIOS[t].nome}<i>Continuar</i></b><span>${situacao(t)}</span></button>`).join('')}<br>` : '';
-        $('formatos').innerHTML = Object.entries(TORNEIOS).map(([k, t]) => `<button class="formato" onclick="novoTorneio('${k}')"><b>${t.nome}<i>${t.n} atletas</i></b><span>${t.texto}</span></button>`).join('')
-            + '<button class="formato" onclick="abrirManual()"><b>Outro torneio</b><span>Escreva o nome e lance os pontos à mão.</span></button>';
+        $('em-curso').innerHTML = curso.length ? `<h2>Em curso</h2>${curso.map(t => `<button class="formato curso" onclick="mostrarJogar('${t}')"><b>${nomeDe(t)}<i>Continuar</i></b><span>${situacao(t)}</span></button>`).join('')}<br>` : '';
+        $('formatos').innerHTML = ['mexicano', 'escada', 'liga'].map(cartaoFormato).join('')
+            + '<button class="formato" onclick="mostrarJogar(\'outros\')"><b>Outros torneios</b><span>Moelas de Natal ou pontos lançados à mão.</span></button>';
+    }
+    if (vista === 'outros') {
+        $('outros-lista').innerHTML = cartaoFormato('moelas')
+            + '<button class="formato" onclick="abrirManual()"><b>Torneio com outro nome</b><span>Escreva o nome e lance os pontos à mão.</span></button>';
     }
     window.scrollTo(0, 0);
 }
-let tipoSel = 'mexicano', selecao = [], novaSelecao = true;
+let varianteNova = 'Eskada', tipoSel = 'mexicano', selecao = [], novaSelecao = true;
 async function novoTorneio(tipo) {
-    if (situacao(tipo) && !await perguntar(`Já há um torneio ${TORNEIOS[tipo].nome} em curso`, 'Se começar outro, perde os resultados desse.', 'Começar outro')) return;
-    tipoSel = tipo; selecao = selecao.slice(0, TORNEIOS[tipo].n); novaSelecao = true; abrirSelecao();
+    if (situacao(tipo) && !await perguntar(`Já há um torneio ${nomeDe(tipo)} em curso`, 'Se começar outro, perde os resultados desse.', 'Começar outro')) return;
+    if (tipo !== 'escada') return iniciarSelecao(tipo);
+    janela(`<h2>Qual é o torneio?</h2><p class="nota">Jogam-se da mesma forma. Só muda o nome no ranking.</p>
+        ${['Eskada', 'Eskada Rolante'].map(v => `<button class="formato" onclick="fecharJanela();iniciarSelecao('escada','${v}')"><b>${v}</b></button>`).join('')}
+        <div class="acoes"><button class="btn" onclick="fecharJanela()">Voltar</button></div>`);
+}
+function iniciarSelecao(tipo, variante = 'Eskada') {
+    varianteNova = variante; tipoSel = tipo; selecao = selecao.slice(0, TORNEIOS[tipo].n); novaSelecao = true; abrirSelecao();
 }
 function escolherAtletas(tipo) {
     tipoSel = tipo; novaSelecao = false;
@@ -1821,7 +1843,7 @@ function escolherAtletas(tipo) {
 let assiduidade = {};
 function abrirSelecao() {
     assiduidade = Object.fromEntries(classificar(todosTorneios()).map(a => [a.nome, a.pres]));
-    $('sel-titulo').textContent = `${TORNEIOS[tipoSel].nome}: quem joga?`; $('sel-procura').value = '';
+    $('sel-titulo').textContent = `${tipoSel === 'escada' && novaSelecao ? varianteNova : nomeDe(tipoSel)}: quem joga?`; $('sel-procura').value = '';
     mostrarJogar('atletas'); desenharSelecao();
 }
 function desenharSelecao() {
@@ -1851,9 +1873,10 @@ function comecarTorneio() {
     const t = tipoSel, ids = [...selecao];
     const validas = l => novaSelecao ? [] : l.filter(d => ids.includes(d.p1.id) && ids.includes(d.p2.id));
     const fixas = { escada: validas(duplasFixasManuaisEsc), liga: validas(torneioC_duplasFixadas), moelas: validas(moelas_duplasFixadas) }[t];
+    const variante = novaSelecao ? varianteNova : varianteEsc;
     limparTorneio(t);
     if (t === 'mexicano') { selecionadosIds = ids; prepararTorneio(); }
-    if (t === 'escada') { selecionadosEsc = ids; duplasFixasManuaisEsc = fixas; renderizarFixasEsc(); abrirConfigDuplasEsc(); }
+    if (t === 'escada') { varianteEsc = variante; selecionadosEsc = ids; duplasFixasManuaisEsc = fixas; renderizarFixasEsc(); abrirConfigDuplasEsc(); }
     if (t === 'liga') { torneioC_selecionados = ids; torneioC_duplasFixadas = fixas; torneioC_renderizarFixadas(); torneioC_mostrarConfigDuplas(); }
     if (t === 'moelas') { moelas_selecionados = ids; moelas_duplasFixadas = fixas; moelas_mostrarConfigDuplas(); }
     selecao = []; mostrarJogar(t);
@@ -1863,7 +1886,7 @@ function limparTorneio(t) {
     if (t === 'mexicano') { selecionadosIds = []; atletasTorneio = []; rAtual = 1; historicoRondas = []; }
     if (t === 'escada') {
         selecionadosEsc = []; duplasFixasManuaisEsc = []; duplasFinalEsc = []; ronda1Esc = []; rankingDuplasEsc = []; resultadosPDFEsc = []; vencedorGlobalEsc = ''; candidoGlobalEsc = '';
-        $('esc-grid-ronda-final').innerHTML = ''; finalEsc = [0, 1, 2, 3].map(() => ({ d1: '', d2: '', r1: 0, r2: 0 })); passoEsc = 1;
+        $('esc-grid-ronda-final').innerHTML = ''; finalEsc = [0, 1, 2, 3].map(() => ({ d1: '', d2: '', r1: 0, r2: 0 })); passoEsc = 1; varianteEsc = 'Eskada';
     }
     if (t === 'liga') {
         torneioC_selecionados = []; torneioC_duplasFixadas = []; torneioC_duplas = []; torneioC_rAtual = 1; torneioC_fase = 'GRUPOS'; torneioC_resultadosMeias = []; torneioC_resultadosFinais = []; torneioC_rankingDuplas = [];
@@ -1875,7 +1898,7 @@ function limparTorneio(t) {
     }
 }
 async function abandonar(t) {
-    if (!await perguntar(`Cancelar o torneio ${TORNEIOS[t].nome}?`, `${situacao(t)}. As duplas e os resultados perdem-se e não dá para recuperar.`, 'Sim, cancelar', 'Não, continuar')) return;
+    if (!await perguntar(`Cancelar o torneio ${nomeDe(t)}?`, `${situacao(t)}. As duplas e os resultados perdem-se e não dá para recuperar.`, 'Sim, cancelar', 'Não, continuar')) return;
     limparTorneio(t); mostrarJogar('inicio'); avisar('Torneio cancelado.');
 }
 async function pedirVoltarRonda() { if (await perguntar('Corrigir a ronda anterior?', 'Os resultados dessa ronda são apagados e volta a escrevê-los.', 'Corrigir')) voltarRonda(); }
@@ -1892,7 +1915,7 @@ function pontosDoTorneio(t) {
 }
 function abrirGuardar(t) {
     const pontos = pontosDoTorneio(t);
-    janela(`<h2>Guardar no ranking</h2><p class="nota">${TORNEIOS[t].nome}</p>
+    janela(`<h2>Guardar no ranking</h2><p class="nota">${nomeDe(t)}</p>
         <label class="rot" for="g-data">Data do torneio</label><input class="campo-txt" type="date" id="g-data" value="${hoje()}">
         <label class="escolha" style="padding:6px 0"><input type="checkbox" id="g-pdf" checked><span>Descarregar também o PDF</span></label>
         <div class="dentro num" style="padding:0"><ol>${ordemDoDia({ pontos }).map(([n, p]) => `<li><span>${esc(n)}</span><b>${p}</b></li>`).join('')}</ol></div>
@@ -1900,7 +1923,7 @@ function abrirGuardar(t) {
 }
 async function guardarTorneio(t) {
     const data = $('g-data').value, pdf = $('g-pdf').checked;
-    if (!await registar(TORNEIOS[t].nome, data, pontosDoTorneio(t))) return;
+    if (!await registar(nomeDe(t), data, pontosDoTorneio(t))) return;
     if (pdf) try { ({ mexicano: gerarPDFMex, escada: gerarPDFEsc, liga: torneioC_gerarPDF, moelas: moelas_gerarPDF })[t](); } catch (e) { console.error(e); }
     fecharJanela(); limparTorneio(t); abrirAba('ranking');
 }
