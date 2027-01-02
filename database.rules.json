@@ -42,6 +42,9 @@
             ".validate": "$atleta.length <= 60 && newData.isNumber() && newData.val() > 0 && newData.val() <= 100"
           }
         },
+        "grupo": {
+          ".validate": "newData.val() === '9h' || newData.val() === '11h'"
+        },
         "$outro": {
           ".validate": false
         }

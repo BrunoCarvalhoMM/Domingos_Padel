@@ -137,11 +137,22 @@ table.torneio,table.tabela-ranking{width:100%;border-collapse:collapse;font-size
 input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .jogo-topo .btn{white-space:nowrap}.tabela-ranking th:nth-child(2){text-align:left}
 dialog>.acoes:last-child{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;margin-bottom:-20px}
+
+.grupo{background:var(--bola);color:var(--noite);border:0;border-radius:8px;padding:8px 12px;min-height:40px;font-weight:750;white-space:nowrap}
+.grupo::after{content:' ▾'}
+[data-grupo='9h'] .grupo,.entrada [data-grupo='9h']{background:#ffb45c}
+dialog.entrada{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:24px;background:var(--noite);color:#fff}
+.entrada[open]{display:flex;align-items:center;justify-content:center}
+.entrada>div{width:100%;max-width:420px;text-align:center}
+.entrada h2{font-size:1.7rem}.entrada p{color:#b9c7d6;margin:6px 0 22px;font-size:1.05rem}
+.entrada button{display:block;width:100%;min-height:104px;margin-top:14px;border:0;border-radius:16px;background:var(--bola);color:var(--noite);padding:16px}
+.entrada button b{display:block;font-size:1.7rem;line-height:1.2}.entrada button span{font-size:.95rem;font-weight:600}
 </style>
 </head>
 <body>
 <header class="topo"><div>
   <h1>Domingos de Padel<div id="estado-sync" class="estado-sync">A ligar…</div></h1>
+  <button id="grupo" class="grupo" aria-haspopup="dialog" title="Trocar de grupo" onclick="perguntarGrupo()"></button>
   <select id="epoca" aria-label="Época" onchange="mudarEpoca(this.value)"></select>
 </div></header>
 
@@ -285,6 +296,7 @@ dialog>.acoes:last-child{position:sticky;bottom:-20px;background:#fff;padding:12
   <button data-aba="historico" onclick="abrirAba('historico')"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 11h16M8 3v4M16 3v4"/></svg>Histórico</button>
   <button data-aba="gestao" onclick="abrirAba('gestao')"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>Gestão</button>
 </nav>
+<dialog id="entrada" class="entrada" aria-labelledby="entrada-titulo"><div><h2 id="entrada-titulo" tabindex="-1" autofocus style="outline:0">Domingos de Padel</h2><p>Qual é o grupo?</p><div id="entrada-botoes"></div></div></dialog>
 <dialog id="janela"></dialog>
 <dialog id="pergunta"></dialog>
 <div id="recado" popover="manual" class="recado escondido" role="status"></div>
@@ -317,6 +329,12 @@ function perguntar(titulo, texto, sim, nao = 'Voltar') {
         d.showModal();
     });
 }
+// Dois grupos, cada um com ranking, histórico e torneios em curso próprios. Os atletas são comuns.
+// Um torneio sem «grupo» é das 11h (todos os de 2026 são).
+const GRUPOS = ['9h', '11h'];
+let grupo = '11h';
+const grupoDe = t => t.grupo || '11h';
+const chaveDoGrupo = (chave, g = grupo) => g === '11h' ? chave : `${chave}_${g}`;
 let dataPDF = '';   // data do torneio a usar no PDF; vazia = hoje
 const diaPDF = () => dataPt(dataPDF || hoje());
 function pdfDisponivel() {
@@ -419,7 +437,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
     let rondasACorrigir = {};   // rondas desfeitas, para voltarem preenchidas
     function guardarProgresso() {
         const estado = { selecionadosIds, atletasTorneio, rAtual, historicoRondas, rondasACorrigir };
-        try { localStorage.setItem('torneio_mexicano_save', JSON.stringify(estado)); }
+        try { localStorage.setItem(chaveDoGrupo('torneio_mexicano_save'), JSON.stringify(estado)); }
         catch (e) { console.warn("Falha ao gravar o Torneio Mexicano:", e); }
     }
 
@@ -572,7 +590,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 
         doc.setFontSize(20);
         doc.setTextColor(26, 58, 90);
-        doc.text("Relatório Final - Torneio Mexicano", 40, 50);
+        doc.text(`Relatório Final - Torneio Mexicano - Padel ${grupo}`, 40, 50);
 
         doc.setFontSize(10);
         doc.setTextColor(100);
@@ -612,7 +630,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             finalY = doc.lastAutoTable.finalY + 25;
         });
 
-        doc.save(`Torneio_Mexicano_${dataAtual.replace(/\//g, '-')}.pdf`);
+        doc.save(`Padel_${grupo}_` + (`Torneio_Mexicano_${dataAtual.replace(/\//g, '-')}.pdf`));
 
     }
 
@@ -639,7 +657,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
     function guardarProgressoEsc() {
         lerFinalEsc();
         try {
-            localStorage.setItem(CHAVE_ESCADA, JSON.stringify({
+            localStorage.setItem(chaveDoGrupo(CHAVE_ESCADA), JSON.stringify({
                 selecionados: selecionadosEsc, fixas: duplasFixasManuaisEsc, duplas: duplasFinalEsc,
                 ronda1: ronda1Esc, final: finalEsc, passo: passoEsc, ranking: rankingDuplasEsc,
                 resultados: resultadosPDFEsc, campeao: vencedorGlobalEsc, candido: candidoGlobalEsc, variante: varianteEsc
@@ -649,7 +667,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 
     function recuperarProgressoEsc() {
         let d = null;
-        try { d = JSON.parse(localStorage.getItem(CHAVE_ESCADA)); }
+        try { d = JSON.parse(localStorage.getItem(chaveDoGrupo(CHAVE_ESCADA))); }
         catch (e) { console.warn("Estado do Torneio Escada inválido:", e); return; }
         if (!d || !d.passo || d.passo === 1) return;
 
@@ -834,7 +852,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 
         doc.setFontSize(20);
         doc.setTextColor(75, 44, 130);
-        doc.text(`RELATÓRIO FINAL - ${varianteEsc.toUpperCase()}`, 15, 20);
+        doc.text(`RELATÓRIO FINAL - ${varianteEsc.toUpperCase()} - PADEL ${grupo}`, 15, 20);
 
         doc.setFontSize(14);
         doc.setTextColor(0, 0, 0);
@@ -868,7 +886,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             headStyles: { fillColor: [75, 44, 130] }
         });
 
-        doc.save(`Torneio_${varianteEsc.replace(" ", "_")}_${dataAtual.replace(/\//g, '-')}.pdf`);
+        doc.save(`Padel_${grupo}_` + (`Torneio_${varianteEsc.replace(" ", "_")}_${dataAtual.replace(/\//g, '-')}.pdf`));
     }
 
 // ===================== LIGA DOS CAMPEÕES =====================
@@ -880,7 +898,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             duplas: torneioC_duplas, rAtual: torneioC_rAtual, fase: torneioC_fase,
             resultadosMeias: torneioC_resultadosMeias, resultadosFinais: torneioC_resultadosFinais, rankingDuplas: torneioC_rankingDuplas
         };
-        try { localStorage.setItem('padel_save_v13', JSON.stringify(dados)); }
+        try { localStorage.setItem(chaveDoGrupo('padel_save_v13'), JSON.stringify(dados)); }
         catch (e) { console.warn("Falha ao gravar o estado do Torneio Liga:", e); }
     }
 
@@ -1129,7 +1147,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         const dataHoje = diaPDF();
         
         doc.setFontSize(18); doc.setTextColor(26, 58, 90);
-        doc.text((isBackup ? "BACKUP LIGA DOS CAMPEÕES: " : "RELATÓRIO FINAL LIGA DOS CAMPEÕES: ") + "Torneio Padel", 30, 40);
+        doc.text((isBackup ? "BACKUP LIGA DOS CAMPEÕES: " : "RELATÓRIO FINAL LIGA DOS CAMPEÕES: ") + `Padel ${grupo}`, 30, 40);
         doc.setFontSize(10); doc.setTextColor(100);
         doc.text(`Data: ${dataHoje} | Estado do Torneio: ${torneioC_fase}`, 30, 55);
         
@@ -1210,7 +1228,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         doc.setFontSize(8); doc.setTextColor(150);
         doc.text("Critérios de Desempate: 1. Pontos | 2. Jogo Direto | 3. Dif. Jogos | 4. Jogos Ganhos | 5. Idade.", 30, 815);
 
-        doc.save(isBackup ? `Backup_Liga_${dataHoje.replace(/\//g, '-')}.pdf` : `Liga_dos_Campeoes_${dataHoje.replace(/\//g, '-')}.pdf`);
+        doc.save(`Padel_${grupo}_` + (isBackup ? `Backup_Liga_${dataHoje.replace(/\//g, '-')}.pdf` : `Liga_dos_Campeoes_${dataHoje.replace(/\//g, '-')}.pdf`));
     }
 
 // ===================== MOELAS DE NATAL =====================
@@ -1233,13 +1251,13 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             duplas: moelas_duplas, calendario: moelas_calendario,
             rAtual: moelas_rAtual, fase: moelas_fase, rankingDuplas: moelas_rankingDuplas
         };
-        try { localStorage.setItem(MOELAS_CHAVE, JSON.stringify(dados)); }
+        try { localStorage.setItem(chaveDoGrupo(MOELAS_CHAVE), JSON.stringify(dados)); }
         catch (e) { console.warn("Falha ao gravar o Torneio Moelas de Natal:", e); }
     }
 
     function moelas_carregar() {
         let d = null;
-        try { d = JSON.parse(localStorage.getItem(MOELAS_CHAVE)); }
+        try { d = JSON.parse(localStorage.getItem(chaveDoGrupo(MOELAS_CHAVE))); }
         catch (e) { console.warn("Estado do Torneio Moelas de Natal inválido:", e); }
         if (!d || typeof d !== 'object') return;
         moelas_selecionados = Array.isArray(d.selecionados) ? d.selecionados : [];
@@ -1541,7 +1559,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         const classif = moelas_ordenar(moelas_duplas);
 
         doc.setFontSize(18); doc.setTextColor(26, 58, 90);
-        doc.text((isBackup ? "BACKUP - " : "RELATÓRIO FINAL - ") + "Torneio Moelas de Natal", 30, 40);
+        doc.text((isBackup ? "BACKUP - " : "RELATÓRIO FINAL - ") + `Torneio Moelas de Natal - Padel ${grupo}`, 30, 40);
         doc.setFontSize(10); doc.setTextColor(100);
         doc.text(`Data: ${dataHoje} | ${concluido ? 'Torneio concluído' : 'Em curso: ronda ' + moelas_rAtual + ' de ' + MOELAS_N_RONDAS}`, 30, 55);
 
@@ -1599,12 +1617,13 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         doc.setFontSize(8); doc.setTextColor(150);
         doc.text("Critérios de Desempate: 1. Pontos | 2. Jogo Direto | 3. Dif. Jogos | 4. Jogos Ganhos | 5. Idade.", 30, y);
 
-        doc.save(isBackup ? `Backup_Moelas_Natal_${dataHoje.replace(/\//g, '-')}.pdf` : `Relatorio_Moelas_Natal_${dataHoje.replace(/\//g, '-')}.pdf`);
+        doc.save(`Padel_${grupo}_` + (isBackup ? `Backup_Moelas_Natal_${dataHoje.replace(/\//g, '-')}.pdf` : `Relatorio_Moelas_Natal_${dataHoje.replace(/\//g, '-')}.pdf`));
     }
 
 // ===================== DADOS =====================
 // dados_padel       arquivo da app antiga (2026)      público: ler
 // torneios/{id}     um registo por torneio            público: ler e acrescentar
+//                   { data, formato, pontos, grupo: '9h' } — sem «grupo» é das 11h
 // detalhes/{id}     rondas e duplas, para refazer o PDF público: ler e acrescentar
 // atletas_publicos  { nome, ordem }                   público: ler e acrescentar só o nome
 // base_atletas      { id, nome, data }                só gestão
@@ -1689,7 +1708,8 @@ function todosTorneios() {
 const anoDe = t => String(t.data).slice(0, 4);
 const anoAtual = String(new Date().getFullYear());
 let epoca = anoAtual;
-const torneiosDaEpoca = (e = epoca) => todosTorneios().filter(t => anoDe(t) === e);
+const torneiosDoGrupo = () => todosTorneios().filter(t => grupoDe(t) === grupo);
+const torneiosDaEpoca = (e = epoca) => torneiosDoGrupo().filter(t => anoDe(t) === e);
 function classificar(torneios) {
     const ac = {};
     torneios.forEach(t => {
@@ -1732,7 +1752,7 @@ function abrirAba(aba) {
 function mudarEpoca(e) { epoca = e; desenharRanking(); desenharHistorico(); window.scrollTo(0, 0); }
 function atualizarTudo() {
     atualizarAtletas();
-    const anos = [...new Set([anoAtual, ...todosTorneios().map(anoDe)])].sort().reverse();
+    const anos = [...new Set([anoAtual, ...torneiosDoGrupo().map(anoDe)])].sort().reverse();
     if (!anos.includes(epoca)) epoca = anoAtual;
     $('epoca').innerHTML = anos.map(a => `<option${a === epoca ? ' selected' : ''}>${esc(a)}</option>`).join('');
     desenharRanking(); desenharHistorico();
@@ -1750,7 +1770,7 @@ function desenharRanking() {
     $('rk-corpo').classList.toggle('escondido', vazio);
     if (vazio) {
         const antes = String(epoca - 1), campeao = classificar(torneiosDaEpoca(antes))[0];
-        $('rk-topo').innerHTML = `<div class="vazio"><h2>A época ${esc(epoca)} ainda não começou</h2><p>O ranking aparece aqui depois do primeiro torneio.${campeao ? ` Campeão de ${antes}: ${esc(campeao.nome)}.` : ''}</p>
+        $('rk-topo').innerHTML = `<div class="vazio"><h2>Padel ${grupo}: a época ${esc(epoca)} ainda não começou</h2><p>O ranking aparece aqui depois do primeiro torneio.${campeao ? ` Campeão de ${antes}: ${esc(campeao.nome)}.` : ''}</p>
             ${campeao ? `<button class="btn" onclick="$('epoca').value='${antes}';mudarEpoca('${antes}')">Ver ranking de ${antes}</button>` : ''}</div>`;
         return;
     }
@@ -1766,7 +1786,7 @@ function desenharListaRanking() {
 function verAtleta(i) {
     const a = classificacao[i];
     const jogos = torneiosDaEpoca().filter(t => a.nome in t.pontos).sort((x, y) => y.data.localeCompare(x.data));
-    janela(`<h2>${esc(a.nome)}</h2><p class="nota">${i + 1}.º lugar em ${esc(epoca)}, com ${a.pts} pontos</p>
+    janela(`<h2>${esc(a.nome)}</h2><p class="nota">${i + 1}.º lugar no Padel ${grupo} em ${esc(epoca)}, com ${a.pts} pontos</p>
         <div class="tres num"><div><b>${a.pres}</b>torneios</div><div><b>${a.vit}</b>vitórias</div><div><b>${(a.pts / a.pres).toFixed(1).replace('.', ',')}</b>média</div></div>
         <div class="dentro num" style="padding:0"><ol>${jogos.map(t => `<li><span>${esc(t.formato)}<small class="nota"> ${dataPt(esc(t.data))}</small></span><b>${t.pontos[a.nome]}</b></li>`).join('')}</ol></div>
         <div class="acoes"><button class="btn" onclick="fecharJanela()">Fechar</button></div>`);
@@ -1774,13 +1794,13 @@ function verAtleta(i) {
 function gerarPDFRk() {
     if (!pdfDisponivel()) return;
     const doc = new window.jspdf.jsPDF('p', 'mm', 'a4');
-    doc.setFontSize(18); doc.setTextColor(15, 34, 56); doc.text(`Domingos de Padel - Ranking ${epoca}`, 14, 16);
+    doc.setFontSize(18); doc.setTextColor(15, 34, 56); doc.text(`Domingos de Padel ${grupo} - Ranking ${epoca}`, 14, 16);
     doc.setFontSize(10); doc.setTextColor(100); doc.text(`Gerado em ${new Date().toLocaleDateString('pt-PT')}`, 14, 22);
     doc.autoTable({ startY: 28, head: [['Pos', 'Jogador', 'Pontos', 'Torneios']], body: classificacao.map((a, i) => [`${i + 1}º`, a.nome, a.pts, a.pres]), theme: 'grid', headStyles: { fillColor: [15, 34, 56] } });
     doc.addPage(); doc.setFontSize(16); doc.setTextColor(15, 34, 56); doc.text('Histórico de torneios', 14, 16);
     doc.autoTable({ startY: 22, head: [['Data', 'Torneio', 'Classificação do dia']], theme: 'striped', headStyles: { fillColor: [15, 34, 56] }, columnStyles: { 2: { cellWidth: 120 } },
         body: torneiosDaEpoca().sort((a, b) => a.data.localeCompare(b.data)).map(t => [dataPt(t.data), t.formato, ordemDoDia(t).map(([n, p]) => `${n}: ${p}`).join(' | ')]) });
-    doc.save(`Ranking_Padel_${epoca}.pdf`);
+    doc.save(`Ranking_Padel_${grupo}_${epoca}.pdf`);
 }
 
 // ===================== HISTÓRICO =====================
@@ -1788,7 +1808,7 @@ const ordemDoDia = t => Object.entries(t.pontos).sort((a, b) => b[1] - a[1] || a
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 function desenharHistorico() {
     const ts = torneiosDaEpoca().sort((a, b) => b.data.localeCompare(a.data));
-    $('hist-titulo').textContent = ts.length ? `${ts.length} ${ts.length === 1 ? 'torneio' : 'torneios'} em ${epoca}` : `Ainda sem torneios em ${epoca}`;
+    $('hist-titulo').textContent = ts.length ? `${ts.length} ${ts.length === 1 ? 'torneio' : 'torneios'} do Padel ${grupo} em ${epoca}` : `Padel ${grupo}: ainda sem torneios em ${epoca}`;
     $('hist-lista').innerHTML = ts.map(t => {
         const o = ordemDoDia(t), [, m, d] = t.data.split('-');
         return `<details class="cartao"><summary><span class="dia"><b>${esc(d)}</b><small>${MESES[m - 1] || ''}</small></span><span><b>${esc(t.formato)}</b><br><small class="nota">Venceu ${esc(o.filter(x => x[1] === o[0][1]).map(x => x[0]).join(' e '))}</small></span></summary>
@@ -1841,11 +1861,11 @@ function pdfDoDetalhe(t, d, data) {
 }
 function pdfSimples(t) {
     const doc = new window.jspdf.jsPDF();
-    doc.setFontSize(20); doc.setTextColor(15, 34, 56); doc.text(t.formato, 15, 20);
+    doc.setFontSize(20); doc.setTextColor(15, 34, 56); doc.text(`${t.formato} - Padel ${grupo}`, 15, 20);
     doc.setFontSize(10); doc.setTextColor(100); doc.text(`Data do torneio: ${dataPt(t.data)}`, 15, 27);
     const o = ordemDoDia(t);
     doc.autoTable({ startY: 33, head: [['Lugar', 'Jogador', 'Pontos']], body: o.map(([n, p]) => [`${o.findIndex(x => x[1] === p) + 1}º`, n, p]), theme: 'grid', headStyles: { fillColor: [15, 34, 56] } });
-    doc.save(`${semAcentos(t.formato).replace(/[^a-z0-9]+/g, '_')}_${dataPt(t.data).replace(/\//g, '-')}.pdf`);
+    doc.save(`Padel_${grupo}_${semAcentos(t.formato).replace(/[^a-z0-9]+/g, '_')}_${dataPt(t.data).replace(/\//g, '-')}.pdf`);
 }
 async function pdfDoHistorico(ref) {
     const t = todosTorneios().find(x => x.ref === ref);
@@ -1860,6 +1880,31 @@ async function pdfDoHistorico(ref) {
     }
     if (det) pdfDoDetalhe(det.tipo, JSON.parse(det.dados), t.data); else pdfSimples(t);
 }
+
+// ===================== GRUPO (9h ou 11h) =====================
+const ALVO_LOCAL = { mexicano: d => d.atletasTorneio, escada: d => d.passo > 1 && [1], liga: d => d.duplas, moelas: d => d.duplas };
+const guardadoEm = (t, g) => { const d = ler(chaveDoGrupo(TORNEIOS[t].chave, g), {}), l = ALVO_LOCAL[t](d); return l && l.length ? d : null; };
+function perguntarGrupo() {
+    $('entrada-botoes').innerHTML = GRUPOS.map(g => {
+        const curso = Object.keys(TORNEIOS).filter(t => guardadoEm(t, g)).map(t => t === 'escada' ? guardadoEm(t, g).variante || 'Eskada' : TORNEIOS[t].nome);
+        return `<button data-grupo="${g}" onclick="escolherGrupo('${g}')"><b>Padel ${g}</b>${curso.length ? `<span>A decorrer: ${curso.join(', ')}</span>` : ''}</button>`;
+    }).join('');
+    if (!$('entrada').open) $('entrada').showModal();
+}
+let grupoEscolhido = false;
+function escolherGrupo(g) {
+    const mudou = g !== grupo; grupoEscolhido = true;
+    if (mudou) {
+        if ($('janela').open) fecharJanela();
+        if ($('pergunta').open) $('pergunta').close();
+        grupo = g; selecao = [];
+        Object.keys(TORNEIOS).forEach(limparMemoria); retomarTorneios();
+        epoca = anoAtual; $('rk-procura').value = '';
+    }
+    mostrarGrupo(); $('entrada').close();
+    if (mudou) { atualizarTudo(); if (!$('aba-jogar').classList.contains('escondido')) mostrarJogar('inicio'); window.scrollTo(0, 0); }
+}
+function mostrarGrupo() { $('grupo').textContent = `Padel ${grupo}`; document.body.dataset.grupo = grupo; }
 
 // ===================== JOGAR =====================
 const TORNEIOS = {
@@ -1907,8 +1952,13 @@ function escolherAtletas(tipo) {
     selecao = [...({ escada: selecionadosEsc, liga: torneioC_selecionados, moelas: moelas_selecionados })[tipo]]; abrirSelecao();
 }
 let assiduidade = {};
+// Primeiro quem mais joga neste grupo, depois quem joga no outro
+function presencas() {
+    const p = {}; todosTorneios().forEach(t => Object.keys(t.pontos).forEach(n => p[n] = (p[n] || 0) + (grupoDe(t) === grupo ? 1000 : 1)));
+    return p;
+}
 function abrirSelecao() {
-    assiduidade = Object.fromEntries(classificar(todosTorneios()).map(a => [a.nome, a.pres]));
+    assiduidade = presencas();
     $('sel-titulo').textContent = `${tipoSel === 'escada' && novaSelecao ? varianteNova : nomeDe(tipoSel)}: quem joga?`; $('sel-procura').value = '';
     mostrarJogar('atletas'); desenharSelecao();
 }
@@ -1947,8 +1997,8 @@ function comecarTorneio() {
     if (t === 'moelas') { moelas_selecionados = ids; moelas_duplasFixadas = fixas; moelas_mostrarConfigDuplas(); }
     selecao = []; mostrarJogar(t);
 }
-function limparTorneio(t) {
-    apagarLocal(TORNEIOS[t].chave);
+function limparTorneio(t) { apagarLocal(chaveDoGrupo(TORNEIOS[t].chave)); limparMemoria(t); }
+function limparMemoria(t) {
     if (t === 'mexicano') { selecionadosIds = []; atletasTorneio = []; rAtual = 1; historicoRondas = []; rondasACorrigir = {}; }
     if (t === 'escada') {
         selecionadosEsc = []; duplasFixasManuaisEsc = []; duplasFinalEsc = []; ronda1Esc = []; rankingDuplasEsc = []; resultadosPDFEsc = []; vencedorGlobalEsc = ''; candidoGlobalEsc = '';
@@ -1981,7 +2031,7 @@ function pontosDoTorneio(t) {
 }
 function abrirGuardar(t) {
     const pontos = pontosDoTorneio(t);
-    janela(`<h2>Guardar no ranking</h2><p class="nota">${nomeDe(t)}</p>
+    janela(`<h2>Guardar no ranking do Padel ${grupo}</h2><p class="nota">${nomeDe(t)}</p>
         <label class="rot" for="g-data">Data do torneio</label><input class="campo-txt" type="date" id="g-data" value="${hoje()}">
         <label class="escolha" style="padding:6px 0"><input type="checkbox" id="g-pdf" checked><span>Descarregar também o PDF</span></label>
         <div class="dentro num" style="padding:0"><ol>${ordemDoDia({ pontos }).map(([n, p]) => `<li><span>${esc(n)}</span><b>${p}</b></li>`).join('')}</ol></div>
@@ -1996,19 +2046,19 @@ async function guardarTorneio(t) {
 }
 async function registar(formato, data, pontos, detalhe) {
     if (!/^\d{4}-\d\d-\d\d$/.test(data)) { avisar('Escolha a data do torneio.'); return false; }
-    if (todosTorneios().some(x => x.data === data && x.formato === formato) && !await perguntar('Este torneio já existe', `Já há «${formato}» em ${dataPt(data)}. Se guardar, os pontos contam duas vezes.`, 'Guardar outra vez')) return false;
+    if (torneiosDoGrupo().some(x => x.data === data && x.formato === formato) && !await perguntar('Este torneio já existe', `Já há «${formato}» em ${dataPt(data)}. Se guardar, os pontos contam duas vezes.`, 'Guardar outra vez')) return false;
     const chave = servidor ? servidor.novaChave() : 'o' + Date.now() + Math.random().toString(36).slice(2, 8);
     epoca = data.slice(0, 4);
-    acrescentar('torneios/' + chave, { data, formato, pontos });
+    acrescentar('torneios/' + chave, { data, formato, pontos, ...(grupo === '11h' ? {} : { grupo }) });
     if (detalhe) acrescentar('detalhes/' + chave, detalhe);
-    avisar('Torneio guardado no ranking.');
+    avisar(`Torneio guardado no ranking do Padel ${grupo}.`);
     return true;
 }
 
 // Pontos à mão
 let nomesManual = [];
 function abrirManual() {
-    const pres = Object.fromEntries(classificar(todosTorneios()).map(a => [a.nome, a.pres]));
+    const pres = presencas();
     nomesManual = [...new Set([...baseDadosAtletas.map(a => a.nome), ...Object.keys(pres)])].sort((a, b) => (pres[b] || 0) - (pres[a] || 0) || a.localeCompare(b, 'pt'));
     $('man-nome').value = ''; $('man-procura').value = ''; $('man-data').value = hoje();
     $('man-lista').innerHTML = nomesManual.map((n, i) => `<li><label class="linha"><span class="nome">${esc(n)}</span><input class="campo-txt" type="number" inputmode="numeric" min="0" max="100" id="man-${i}" oninput="contarManual()"></label></li>`).join('')
@@ -2054,7 +2104,7 @@ function desenharGestao() {
         <div class="painel"><h3>Backup</h3><p class="nota">O ficheiro inclui as datas de nascimento. Não o partilhe no grupo.</p>
             <div class="acoes"><button class="btn" onclick="exportarBackup()">Descarregar backup</button><button class="btn" onclick="$('g-ficheiro').click()">Restaurar backup</button></div><input type="file" id="g-ficheiro" accept=".json,application/json" class="escondido" onchange="importarBackup(this)"></div>
         <div class="painel"><h3>Apagar</h3><p class="nota">Para apagar um só torneio, abra-o no Histórico.</p>
-            <div class="acoes"><button class="btn perigo" onclick="pedirApagarEpoca()">Apagar uma época inteira</button></div></div>`;
+            <div class="acoes"><button class="btn perigo" onclick="pedirApagarEpoca()">Apagar uma época do Padel ${grupo}</button></div></div>`;
 }
 async function entrarGestao() {
     const s = $('senha').value; if (!s) return;
@@ -2113,6 +2163,8 @@ async function mudancasDeNome(velho, novo) {
     if (Object.keys(fila).length) return avisar('Há registos por enviar. Espere que a app fique sincronizada.');
     const emCurso = { mexicano: atletasTorneio, escada: [selecionadosEsc.map(i => baseDadosAtletas.find(a => a.id === i)), duplasFinalEsc], liga: [torneioC_duplasFixadas, torneioC_duplas], moelas: [moelas_duplasFixadas, moelas_duplas] };
     if (Object.keys(TORNEIOS).some(t => situacao(t) && nomesEm(emCurso[t]).has(velho))) return avisar('Este atleta está num torneio em curso. Mude o nome depois de o guardar.');
+    const aId = baseDadosAtletas.find(a => a.nome === velho), outro = GRUPOS.find(g => g !== grupo);
+    if (Object.keys(TORNEIOS).some(t => { const d = guardadoEm(t, outro); return d && (nomesEm(d).has(velho) || aId && (d.selecionados || []).includes(aId.id)); })) return avisar(`Este atleta está num torneio em curso do Padel ${outro}. Mude o nome depois de o guardar.`);
     const ts = todosTorneios(), com = ts.filter(t => velho in t.pontos);
     if (com.some(t => novo in t.pontos)) return avisar(`«${velho}» e «${novo}» jogaram o mesmo torneio, por isso não podem ser a mesma pessoa.`);
     if (ts.some(t => novo in t.pontos) && !await perguntar(`Já há pontos em nome de ${novo}`, `Se continuar, os pontos de ${velho} juntam-se a esses.`, 'Juntar')) return;
@@ -2146,7 +2198,7 @@ async function apagarAtleta(id) {
 async function exportarBackup() {
     let det;
     try { if (!ligado) throw 0; det = await servidor.ler('detalhes') || {}; } catch (e) { avisar('É preciso internet para fazer o backup.'); return false; }
-    const historico = todosTorneios().map(({ data, formato, pontos, ref }) => ({ data, formato, pontos, ...(det[ref] ? { detalhe: det[ref] } : {}) })).sort((a, b) => a.data.localeCompare(b.data));
+    const historico = todosTorneios().map(({ data, formato, pontos, grupo, ref }) => ({ data, formato, pontos, ...(grupo ? { grupo } : {}), ...(det[ref] ? { detalhe: det[ref] } : {}) })).sort((a, b) => a.data.localeCompare(b.data));
     const nomes = [...new Set([...nuvem.legado.listaAtletas, ...historico.flatMap(t => Object.keys(t.pontos))])].sort((a, b) => a.localeCompare(b, 'pt'));
     const url = URL.createObjectURL(new Blob([JSON.stringify({ ranking: { listaAtletas: nomes, historico }, atletas: nuvem.privados, exportado: new Date().toISOString() }, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = `backup_padel_${hoje()}.json`; a.click();
@@ -2164,13 +2216,13 @@ async function importarBackup(el) {
     if (!await perguntar('Restaurar este backup?', `Tem ${r.historico.length} torneios e substitui todos os dados atuais.`, 'Restaurar')) return;
     // Os torneios com detalhe voltam a ter registo próprio, para continuarem a dar o PDF completo.
     const torneios = {}, detalhes = {};
-    r.historico.filter(t => t.detalhe).forEach((t, i) => { const k = 'r' + Date.now() + 'x' + i; torneios[k] = { data: t.data, formato: t.formato, pontos: t.pontos }; detalhes[k] = t.detalhe; });
+    r.historico.filter(t => t.detalhe).forEach((t, i) => { const k = 'r' + Date.now() + 'x' + i; torneios[k] = { data: t.data, formato: t.formato, pontos: t.pontos, ...(t.grupo ? { grupo: t.grupo } : {}) }; detalhes[k] = t.detalhe; });
     gravarGestao({ dados_padel: { listaAtletas: r.listaAtletas, historico: r.historico.filter(t => !t.detalhe) }, torneios, detalhes, ...(atletas.length ? mudancasAtletas(atletas) : {}) }, 'Backup restaurado.');
 }
 function pedirApagarEpoca() {
-    const anos = [...new Set(todosTorneios().map(anoDe))].sort().reverse();
-    if (!anos.length) return avisar('Não há torneios para apagar.');
-    janela(`<h2>Apagar uma época inteira</h2><p class="nota">Não dá para desfazer. Antes de apagar, a app descarrega um backup.</p>
+    const anos = [...new Set(torneiosDoGrupo().map(anoDe))].sort().reverse();
+    if (!anos.length) return avisar(`Não há torneios do Padel ${grupo} para apagar.`);
+    janela(`<h2>Apagar uma época do Padel ${grupo}</h2><p class="nota">O Padel ${GRUPOS.find(g => g !== grupo)} não é alterado. Não dá para desfazer. Antes de apagar, a app descarrega um backup.</p>
         <label class="rot" for="ap-ano">Época</label><select class="campo-txt" id="ap-ano">${anos.map(a => `<option>${esc(a)}</option>`).join('')}</select>
         <label class="rot" for="ap-txt">Para confirmar, escreva APAGAR</label><input class="campo-txt" id="ap-txt" autocomplete="off" oninput="$('ap-ok').disabled=this.value.trim()!=='APAGAR'">
         <div class="acoes"><button class="btn" onclick="fecharJanela()">Voltar</button><button class="btn perigo" id="ap-ok" disabled onclick="apagarEpoca()">Apagar época</button></div>`);
@@ -2179,15 +2231,15 @@ async function apagarEpoca() {
     const ano = $('ap-ano').value;
     if (Object.keys(fila).length) return avisar('Há registos por enviar. Espere que a app fique sincronizada.');
     if (!await exportarBackup()) return;
-    if (await gravarGestao(mudancasParaApagar(torneiosDaEpoca(ano)), `Época ${ano} apagada.`)) fecharJanela();
+    if (await gravarGestao(mudancasParaApagar(torneiosDaEpoca(ano)), `Época ${ano} do Padel ${grupo} apagada.`)) fecharJanela();
 }
 
 // ===================== ARRANQUE =====================
 function retomarTorneios() {
-    const m = ler(TORNEIOS.mexicano.chave, {});
+    const m = ler(chaveDoGrupo(TORNEIOS.mexicano.chave), {});
     if (m.atletasTorneio && m.atletasTorneio.length) { selecionadosIds = m.selecionadosIds || []; atletasTorneio = m.atletasTorneio; rAtual = m.rAtual || 1; historicoRondas = m.historicoRondas || []; rondasACorrigir = m.rondasACorrigir || {}; atualizarInterface(); }
     recuperarProgressoEsc();
-    const d = ler(TORNEIOS.liga.chave, {});
+    const d = ler(chaveDoGrupo(TORNEIOS.liga.chave), {});
     if (d.duplas && d.duplas.length) {
         torneioC_selecionados = d.selecionados || []; torneioC_duplasFixadas = d.duplasFixadas || []; torneioC_duplas = d.duplas; torneioC_rAtual = d.rAtual || 1; torneioC_fase = d.fase || 'GRUPOS';
         torneioC_resultadosMeias = d.resultadosMeias || []; torneioC_resultadosFinais = d.resultadosFinais || []; torneioC_rankingDuplas = d.rankingDuplas || [];
@@ -2199,6 +2251,15 @@ function retomarTorneios() {
 window.alert = avisar;
 document.addEventListener('focusin', e => { if (e.target.type === 'number') e.target.select(); });
 atualizarTudo(); retomarTorneios(); abrirAba('jogar');
+mostrarGrupo(); perguntarGrupo();
+$('entrada').addEventListener('cancel', e => { if (!grupoEscolhido) e.preventDefault(); });
+$('entrada').addEventListener('close', () => { if (!grupoEscolhido) perguntarGrupo(); });
+// No telemóvel a app fica aberta em segundo plano: depois de meia hora fora, volta a perguntar.
+let saiuEm = 0;
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saiuEm = Date.now();
+    else if (saiuEm && Date.now() - saiuEm > 30 * 60e3) perguntarGrupo();
+});
 
 try { servidor = window.PADEL_DEMO ? criarServidorDemo(window.PADEL_DEMO) : criarServidorFirebase(); } catch (e) { console.error(e); }
 if (!servidor) mostrarSync(false);
