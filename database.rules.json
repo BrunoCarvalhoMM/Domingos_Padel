@@ -1,6 +1,37 @@
 {
   "rules": {
-    ".read": true,
-    ".write": true
+    "dados_padel": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'gestor@padel-domingos.firebaseapp.com'"
+    },
+    "base_atletas": {
+      ".read": "auth != null && auth.token.email === 'gestor@padel-domingos.firebaseapp.com'",
+      ".write": "auth != null && auth.token.email === 'gestor@padel-domingos.firebaseapp.com'"
+    },
+    "atletas_publicos": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'gestor@padel-domingos.firebaseapp.com'",
+      "$id": {
+        ".write": "!data.exists() && newData.exists() && !newData.hasChild('ordem')",
+        ".validate": "$id.matches(/^[0-9]+$/) && newData.hasChild('nome')",
+        "nome": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "ordem": { ".validate": "newData.isNumber()" },
+        "$outro": { ".validate": false }
+      }
+    },
+    "torneios": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'gestor@padel-domingos.firebaseapp.com'",
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['data', 'formato', 'pontos'])",
+        "data": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[0-1][0-9]-[0-3][0-9]$/)" },
+        "formato": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "pontos": {
+          "$atleta": { ".validate": "$atleta.length <= 60 && newData.isNumber() && newData.val() > 0 && newData.val() <= 100" }
+        },
+        "$outro": { ".validate": false }
+      }
+    }
   }
 }
