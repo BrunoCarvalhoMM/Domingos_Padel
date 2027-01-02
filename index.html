@@ -136,7 +136,7 @@ table.torneio,table.tabela-ranking{width:100%;border-collapse:collapse;font-size
 @media (prefers-reduced-motion:no-preference){.degrau span{animation:sobe .5s ease-out}@keyframes sobe{from{height:0}}}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .jogo-topo .btn{white-space:nowrap}.tabela-ranking th:nth-child(2){text-align:left}
-dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;margin-bottom:-20px}
+dialog>.acoes:last-child{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;margin-bottom:-20px}
 </style>
 </head>
 <body>
@@ -2077,21 +2077,54 @@ function reconciliarAtletas() {
 }
 function editarAtleta(id) {
     const a = (nuvem.privados || []).find(x => x.id === id);
-    janela(`<h2>${a ? esc(a.nome) : 'Adicionar atleta'}</h2>${a ? '' : '<label class="rot" for="a-nome">Nome</label><input class="campo-txt" id="a-nome" maxlength="60">'}
+    janela(`<h2>${a ? 'Editar atleta' : 'Adicionar atleta'}</h2><label class="rot" for="a-nome">Nome</label><input class="campo-txt" id="a-nome" maxlength="60" value="${a ? esc(a.nome) : ''}">
         <label class="rot" for="a-data">Data de nascimento</label><input class="campo-txt" type="date" id="a-data" max="${hoje()}" value="${a ? esc(a.data) : ''}">
         <div class="acoes"><button class="btn" onclick="fecharJanela()">Voltar</button><button class="btn forte" onclick="gravarAtleta(${a ? id : ''})">Guardar</button></div>
         ${a ? `<button class="btn perigo cheio" style="margin-top:10px" onclick="apagarAtleta(${id})">Apagar atleta</button>` : ''}`);
 }
 async function gravarAtleta(id) {
-    const ps = nuvem.privados.map(a => ({ ...a })), data = $('a-data').value;
-    if (id) ps.find(a => a.id === id).data = data;
-    else {
-        const nome = $('a-nome').value.trim().replace(/\s+/g, ' ');
-        if (!nomeValido(nome)) return avisar('Escreva o nome, sem os símbolos . # $ / [ ]');
-        if (ps.some(a => semAcentos(a.nome) === semAcentos(nome))) return avisar('Já existe um atleta com esse nome.');
-        ps.push({ id: Date.now(), nome, data });
-    }
-    if (await gravarGestao(mudancasAtletas(ps), 'Atleta guardado.')) fecharJanela();
+    const ps = nuvem.privados.map(a => ({ ...a })), data = $('a-data').value, nome = $('a-nome').value.trim().replace(/\s+/g, ' ');
+    if (!nomeValido(nome)) return avisar('Escreva o nome, sem os símbolos . # $ / [ ]');
+    if (ps.some(a => a.id !== id && semAcentos(a.nome) === semAcentos(nome))) return avisar('Já existe um atleta com esse nome.');
+    const atual = id && ps.find(a => a.id === id);
+    if (data && data !== (atual && atual.data) && data.slice(0, 4) > anoAtual - 5) return avisar('Confirme o ano de nascimento.');
+    let extra = {};
+    if (atual) {
+        if (atual.nome !== nome) { extra = await mudancasDeNome(atual.nome, nome); if (!extra) return; }
+        atual.nome = nome; atual.data = data;
+    } else ps.push({ id: Date.now(), nome, data });
+    if (await gravarGestao({ ...mudancasAtletas(ps), ...extra }, 'Atleta guardado.')) fecharJanela();
+}
+// Os torneios guardam os pontos pelo nome: ao mudar o nome, muda em todos de uma só vez.
+async function mudancasDeNome(velho, novo) {
+    if (!ligado) return avisar('É preciso internet para mudar um nome.');
+    if (Object.keys(fila).length) return avisar('Há registos por enviar. Espere que a app fique sincronizada.');
+    const emCurso = { mexicano: atletasTorneio, escada: [selecionadosEsc.map(i => baseDadosAtletas.find(a => a.id === i)), duplasFinalEsc], liga: [torneioC_duplasFixadas, torneioC_duplas], moelas: [moelas_duplasFixadas, moelas_duplas] };
+    if (Object.keys(TORNEIOS).some(t => situacao(t) && nomesEm(emCurso[t]).has(velho))) return avisar('Este atleta está num torneio em curso. Mude o nome depois de o guardar.');
+    const ts = todosTorneios(), com = ts.filter(t => velho in t.pontos);
+    if (com.some(t => novo in t.pontos)) return avisar(`«${velho}» e «${novo}» jogaram o mesmo torneio, por isso não podem ser a mesma pessoa.`);
+    if (ts.some(t => novo in t.pontos) && !await perguntar(`Já há pontos em nome de ${novo}`, `Se continuar, os pontos de ${velho} juntam-se a esses.`, 'Juntar')) return;
+    let det;
+    try { det = await servidor.ler('detalhes') || {}; } catch (e) { return avisar('Não foi possível mudar o nome. Tente de novo.'); }
+    const pontos = p => Object.fromEntries(Object.entries(p).map(([n, v]) => [n === velho ? novo : n, v])), m = {};
+    if (com.some(t => /^L\d+$/.test(t.ref))) m['dados_padel/historico'] = nuvem.legado.historico.map(t => ({ ...t, pontos: pontos(t.pontos || {}) }));
+    if (nuvem.legado.listaAtletas.includes(velho)) m['dados_padel/listaAtletas'] = [...new Set(nuvem.legado.listaAtletas.map(n => n === velho ? novo : n))];
+    com.filter(t => !/^L\d+$/.test(t.ref)).forEach(t => {
+        m[`torneios/${t.ref}/pontos`] = pontos(t.pontos);
+        if (det[t.ref]) m[`detalhes/${t.ref}/dados`] = JSON.stringify(trocarNome(JSON.parse(det[t.ref].dados), velho, novo));
+    });
+    return m;
+}
+// Nos detalhes, os nomes aparecem sozinhos ou em duplas «A / B»
+function trocarNome(v, velho, novo) {
+    if (typeof v === 'string') return v.split(' / ').map(n => n === velho ? novo : n).join(' / ');
+    if (Array.isArray(v)) return v.map(x => trocarNome(x, velho, novo));
+    return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trocarNome(x, velho, novo)])) : v;
+}
+function nomesEm(v, s = new Set()) {
+    if (typeof v === 'string') v.split(' / ').forEach(n => s.add(n));
+    else if (v && typeof v === 'object') Object.values(v).forEach(x => nomesEm(x, s));
+    return s;
 }
 async function apagarAtleta(id) {
     const a = nuvem.privados.find(x => x.id === id);
