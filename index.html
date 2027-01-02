@@ -416,8 +416,9 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
 
 // ===================== MEXICANO =====================
     let selecionadosIds = [], atletasTorneio = [], rAtual = 1, historicoRondas = [];
+    let rondasACorrigir = {};   // rondas desfeitas, para voltarem preenchidas
     function guardarProgresso() {
-        const estado = { selecionadosIds, atletasTorneio, rAtual, historicoRondas };
+        const estado = { selecionadosIds, atletasTorneio, rAtual, historicoRondas, rondasACorrigir };
         try { localStorage.setItem('torneio_mexicano_save', JSON.stringify(estado)); }
         catch (e) { console.warn("Falha ao gravar o Torneio Mexicano:", e); }
     }
@@ -484,6 +485,12 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
                             <input type="number" inputmode="numeric" aria-label="Pontos da dupla 2, campo ${conf.id}" id="c-${i}-d-2" oninput="autoCompletar(${i}, 2)" data-at3-nome="${esc(p[2].nome)}" data-at3-id="${p[2].id}" data-at4-nome="${esc(p[3].nome)}" data-at4-id="${p[3].id}"></div>
                     </div>`;
             }).join('');
+            // Só preenche os campos em que as duplas continuam a ser as mesmas
+            ((rondasACorrigir[rAtual] || {}).jogos || []).forEach((j, i) => {
+                const d1 = document.getElementById(`c-${i}-d-1`), d2 = document.getElementById(`c-${i}-d-2`);
+                if (j.duplaA !== `${d1.dataset.at1Nome} / ${d1.dataset.at2Nome}` || j.duplaB !== `${d2.dataset.at3Nome} / ${d2.dataset.at4Nome}`) return;
+                [d1.value, d2.value] = j.resultado.split(' - ');
+            });
         } else {
             document.getElementById('titulo-ronda').textContent = "Mexicano terminado"; document.getElementById("mex-campeao").textContent = ordenados[0].nome; document.getElementById("mex-candido").textContent = ordenados[ordenados.length - 1].nome;
         }
@@ -546,7 +553,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
     {
         rAtual--;
         atletasTorneio.forEach(at => { at.pontos[rAtual - 1] = 0; at.total = at.pontos.reduce((a, b) => a + b, 0); });
-        historicoRondas.pop();
+        rondasACorrigir[rAtual] = historicoRondas.pop();
         
         // Desempate: mesmo critério usado ao gravar a ronda (jogador mais velho)
         atletasTorneio.sort(compararMexicano);
@@ -554,6 +561,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
         atletasTorneio.forEach((at, idx) => at.posicao = idx + 1);
         guardarProgresso();
         atualizarInterface();
+        window.scrollTo(0, 0);
     }
 }
 
@@ -1031,14 +1039,18 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
     function torneioC_addCampo(tit, d1, d2, idCampo, cl) {
         let v1_val = 0, v2_val = 0;
         if (torneioC_fase === "GRUPOS") { let j = d1.jogos[torneioC_rAtual-1]; if (j && j.contraId === d2.id) { v1_val = j.g; v2_val = j.p; } }
+        // Meias e finais já jogadas voltam preenchidas, se as duplas forem as mesmas
+        const m = torneioC_fase === "MEIAS" && torneioC_resultadosMeias[idCampo], f = torneioC_fase === "FINAIS" && torneioC_resultadosFinais[idCampo];
+        if (m && (m.r1 >= m.r2 ? m.venc : m.perd).id === d1.id && (m.r1 >= m.r2 ? m.perd : m.venc).id === d2.id) { v1_val = m.r1; v2_val = m.r2; }
+        if (f && f.eq1 === d1.nome && f.eq2 === d2.nome) { v1_val = f.r1; v2_val = f.r2; }
         return `<div class="campo"><h4 class="${cl}">${esc(tit)}</h4><div class="dupla-box"><span>${esc(d1.nome)}</span><br><input type="number" inputmode="numeric" min="0" id="c-v1-${idCampo}" data-id="${d1.id}" value="${v1_val}"></div><div class="vs">VS</div><div class="dupla-box"><span>${esc(d2.nome)}</span><br><input type="number" inputmode="numeric" min="0" id="c-v2-${idCampo}" data-id="${d2.id}" value="${v2_val}"></div></div>`;
     }
 
     function torneioC_voltarRonda() {
-        if (torneioC_fase === "CONCLUIDO") { torneioC_fase = "FINAIS"; torneioC_rankingDuplas = []; torneioC_resultadosFinais = []; }
+        if (torneioC_fase === "CONCLUIDO") { torneioC_fase = "FINAIS"; torneioC_rankingDuplas = []; }
         else if (torneioC_fase === "FINAIS") torneioC_fase = "MEIAS";
         else if (torneioC_fase === "MEIAS") { torneioC_fase = "GRUPOS"; torneioC_rAtual = 3; }
-        else if (torneioC_fase === "GRUPOS" && torneioC_rAtual > 1) { torneioC_rAtual--; torneioC_duplas.forEach(d => d.jogos[torneioC_rAtual-1] = null); }
+        else if (torneioC_fase === "GRUPOS" && torneioC_rAtual > 1) { torneioC_rAtual--; }
         torneioC_duplas.forEach(d=>{
             d.v=0; d.e=0; d.d=0; d.pg=0; d.pp=0;
             d.jogos.forEach(j=>{ if(j){ d.pg+=j.g; d.pp+=j.p; if(j.g>j.p) d.v++; else if(j.g==j.p) d.e++; else d.d++; }});
@@ -1937,7 +1949,7 @@ function comecarTorneio() {
 }
 function limparTorneio(t) {
     apagarLocal(TORNEIOS[t].chave);
-    if (t === 'mexicano') { selecionadosIds = []; atletasTorneio = []; rAtual = 1; historicoRondas = []; }
+    if (t === 'mexicano') { selecionadosIds = []; atletasTorneio = []; rAtual = 1; historicoRondas = []; rondasACorrigir = {}; }
     if (t === 'escada') {
         selecionadosEsc = []; duplasFixasManuaisEsc = []; duplasFinalEsc = []; ronda1Esc = []; rankingDuplasEsc = []; resultadosPDFEsc = []; vencedorGlobalEsc = ''; candidoGlobalEsc = '';
         $('esc-grid-ronda-final').innerHTML = ''; finalEsc = [0, 1, 2, 3].map(() => ({ d1: '', d2: '', r1: 0, r2: 0 })); passoEsc = 1; varianteEsc = 'Eskada';
@@ -1955,7 +1967,7 @@ async function abandonar(t) {
     if (!await perguntar(`Cancelar o torneio ${nomeDe(t)}?`, `${situacao(t)}. As duplas e os resultados perdem-se e não dá para recuperar.`, 'Sim, cancelar', 'Não, continuar')) return;
     limparTorneio(t); mostrarJogar('inicio'); avisar('Torneio cancelado.');
 }
-async function pedirVoltarRonda() { if (await perguntar('Corrigir a ronda anterior?', 'Os resultados dessa ronda são apagados e volta a escrevê-los.', 'Corrigir')) voltarRonda(); }
+async function pedirVoltarRonda() { if (await perguntar('Corrigir a ronda anterior?', 'Os resultados que escreveu voltam a aparecer. Mude o que estiver errado e grave a ronda de novo.', 'Corrigir')) voltarRonda(); }
 function corrigirEsc() { mostrarPassoEsc(3); renderizarTorneioEsc(); guardarProgressoEsc(); window.scrollTo(0, 0); }
 
 // Pontos para o ranking, iguais aos da app de 2026
@@ -2173,7 +2185,7 @@ async function apagarEpoca() {
 // ===================== ARRANQUE =====================
 function retomarTorneios() {
     const m = ler(TORNEIOS.mexicano.chave, {});
-    if (m.atletasTorneio && m.atletasTorneio.length) { selecionadosIds = m.selecionadosIds || []; atletasTorneio = m.atletasTorneio; rAtual = m.rAtual || 1; historicoRondas = m.historicoRondas || []; atualizarInterface(); }
+    if (m.atletasTorneio && m.atletasTorneio.length) { selecionadosIds = m.selecionadosIds || []; atletasTorneio = m.atletasTorneio; rAtual = m.rAtual || 1; historicoRondas = m.historicoRondas || []; rondasACorrigir = m.rondasACorrigir || {}; atualizarInterface(); }
     recuperarProgressoEsc();
     const d = ler(TORNEIOS.liga.chave, {});
     if (d.duplas && d.duplas.length) {
