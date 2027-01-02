@@ -141,12 +141,29 @@ dialog>.acoes:last-child{position:sticky;bottom:-20px;background:#fff;padding:12
 .grupo{background:var(--bola);color:var(--noite);border:0;border-radius:8px;padding:8px 12px;min-height:40px;font-weight:750;white-space:nowrap}
 .grupo::after{content:' ▾'}
 [data-grupo='9h'] .grupo,.entrada [data-grupo='9h']{background:#ffb45c}
-dialog.entrada{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:24px;background:var(--noite);color:#fff}
+dialog.entrada{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:24px;background:linear-gradient(#1769c9,#0c4592);color:#fff;overflow:hidden auto}
 .entrada[open]{display:flex;align-items:center;justify-content:center}
-.entrada>div{width:100%;max-width:420px;text-align:center}
-.entrada h2{font-size:1.7rem}.entrada p{color:#b9c7d6;margin:6px 0 22px;font-size:1.05rem}
-.entrada button{display:block;width:100%;min-height:104px;margin-top:14px;border:0;border-radius:16px;background:var(--bola);color:var(--noite);padding:16px}
+.entrada>div{position:relative;margin:auto;width:100%;max-width:420px;text-align:center}
+.entrada h2{font-size:1.7rem}.entrada p{color:#dbe9fb;margin:4px 0 20px;font-size:1.05rem}
+.entrada button{position:relative;overflow:hidden;text-align:left;box-shadow:0 6px 0 rgba(8,30,66,.45);display:block;width:100%;min-height:104px;margin-top:14px;border:0;border-radius:16px;background:var(--bola);color:var(--noite);padding:16px 112px 16px 22px}
 .entrada button b{display:block;font-size:1.7rem;line-height:1.2}.entrada button span{font-size:.95rem;font-weight:600}
+
+.entrada button svg{position:absolute;right:14px;top:-12px;width:84px;height:148px;transform:rotate(28deg);color:#1769c9;transition:transform .2s}
+.entrada button:hover svg{transform:rotate(14deg)}
+.entrada button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(8,30,66,.45)}
+.entrada button b{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.campo-fundo{position:fixed;inset:0;width:100%;height:100%}
+.raquetes{position:relative;width:240px;height:196px;margin:0 auto 12px}
+.raquetes .r1,.raquetes .r2{position:absolute;left:70px;top:8px;width:100px;height:176px;transform-origin:50% 78%}
+.raquetes .r1{color:#ffb45c;transform:rotate(-34deg);animation:raq1 .7s cubic-bezier(.3,1.5,.5,1)}
+.raquetes .r2{color:var(--bola);transform:rotate(34deg);animation:raq2 .7s cubic-bezier(.3,1.5,.5,1)}
+.raquetes .bola{position:absolute;left:101px;top:0;width:38px;height:38px;animation:bola .62s .6s cubic-bezier(.3,0,.7,1) 8 alternate}
+@keyframes raq1{from{transform:translateX(-160px) rotate(-120deg)}}
+@keyframes raq2{from{transform:translateX(160px) rotate(120deg)}}
+@keyframes bola{to{transform:translateY(34px) rotate(90deg)}}
+@media(max-height:620px){.raquetes{zoom:.72}}
+@media(max-height:500px){.raquetes{zoom:.5}.entrada>div{max-width:720px}#entrada-botoes{display:flex;gap:14px}.entrada button{margin-top:0}}
+@media(prefers-reduced-motion:reduce){.entrada *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -296,7 +313,14 @@ dialog.entrada{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0
   <button data-aba="historico" onclick="abrirAba('historico')"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 11h16M8 3v4M16 3v4"/></svg>Histórico</button>
   <button data-aba="gestao" onclick="abrirAba('gestao')"><svg viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>Gestão</button>
 </nav>
-<dialog id="entrada" class="entrada" aria-labelledby="entrada-titulo"><div><h2 id="entrada-titulo" tabindex="-1" autofocus style="outline:0">Domingos de Padel</h2><p>Qual é o grupo?</p><div id="entrada-botoes"></div></div></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="raquete" viewBox="0 0 100 176">
+  <path d="M50 3C80 3 97 27 97 52c0 27-19 41-32 56l-4 12H39l-4-12C22 93 3 79 3 52 3 27 20 3 50 3z" fill="currentColor" stroke="#fff" stroke-width="5"/>
+  <path d="M50 92l9 14H41z" fill="#0f2238"/><g fill="#0f2238" opacity=".75"><circle cx="38" cy="24" r="3.6"/><circle cx="50" cy="24" r="3.6"/><circle cx="62" cy="24" r="3.6"/><circle cx="26" cy="37" r="3.6"/><circle cx="38" cy="37" r="3.6"/><circle cx="50" cy="37" r="3.6"/><circle cx="62" cy="37" r="3.6"/><circle cx="74" cy="37" r="3.6"/><circle cx="20" cy="50" r="3.6"/><circle cx="32" cy="50" r="3.6"/><circle cx="44" cy="50" r="3.6"/><circle cx="56" cy="50" r="3.6"/><circle cx="68" cy="50" r="3.6"/><circle cx="80" cy="50" r="3.6"/><circle cx="26" cy="63" r="3.6"/><circle cx="38" cy="63" r="3.6"/><circle cx="50" cy="63" r="3.6"/><circle cx="62" cy="63" r="3.6"/><circle cx="74" cy="63" r="3.6"/><circle cx="38" cy="76" r="3.6"/><circle cx="50" cy="76" r="3.6"/><circle cx="62" cy="76" r="3.6"/></g>
+  <rect x="40" y="116" width="20" height="52" rx="6" fill="#0f2238" stroke="#fff" stroke-width="4"/><path d="M42 130l16-6M42 142l16-6M42 154l16-6" stroke="#fff" stroke-width="2.500" opacity=".6"/>
+</symbol></svg>
+<dialog id="entrada" class="entrada" aria-labelledby="entrada-titulo">
+<svg class="campo-fundo" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="5" opacity=".28"><path d="M-10 190H400M-10 690H400M195 190V330"/><path d="M-10 440H400" stroke-width="9" stroke-dasharray="3 7"/></g></svg>
+<div><div class="raquetes" aria-hidden="true"><svg class="r1"><use href="#raquete"/></svg><svg class="r2"><use href="#raquete"/></svg><svg class="bola" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#e6ff3d"/><path d="M7 8q11 12 0 24M33 8q-11 12 0 24" fill="none" stroke="#fff" stroke-width="2.500"/></svg></div><h2 id="entrada-titulo" tabindex="-1" autofocus style="outline:0">Domingos de Padel</h2><p>Qual é o grupo?</p><div id="entrada-botoes"></div></div></dialog>
 <dialog id="janela"></dialog>
 <dialog id="pergunta"></dialog>
 <div id="recado" popover="manual" class="recado escondido" role="status"></div>
@@ -1887,7 +1911,7 @@ const guardadoEm = (t, g) => { const d = ler(chaveDoGrupo(TORNEIOS[t].chave, g),
 function perguntarGrupo() {
     $('entrada-botoes').innerHTML = GRUPOS.map(g => {
         const curso = Object.keys(TORNEIOS).filter(t => guardadoEm(t, g)).map(t => t === 'escada' ? guardadoEm(t, g).variante || 'Eskada' : TORNEIOS[t].nome);
-        return `<button data-grupo="${g}" onclick="escolherGrupo('${g}')"><b>Padel ${g}</b>${curso.length ? `<span>A decorrer: ${curso.join(', ')}</span>` : ''}</button>`;
+        return `<button data-grupo="${g}" onclick="escolherGrupo('${g}')"><svg aria-hidden="true"><use href="#raquete"/></svg><b>Padel ${g}</b>${curso.length ? `<span>A decorrer: ${curso.join(', ')}</span>` : ''}</button>`;
     }).join('');
     if (!$('entrada').open) $('entrada').showModal();
 }
