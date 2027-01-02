@@ -180,7 +180,7 @@ dialog>.acoes{position:sticky;bottom:-20px;background:#fff;padding:12px 0 20px;m
   <div id="jogar-mexicano" class="folha larga escondido">
     <button class="ligacao" onclick="mostrarJogar('inicio')">← Jogar</button>
     <div class="jogo-topo"><h2 id="titulo-ronda"></h2><button id="btn-voltar" class="btn" onclick="pedirVoltarRonda()">Corrigir anterior</button></div>
-    <div id="area-terminado" class="honra escondido"><p>Vencedor do Mexicano</p><strong class="campeao" id="mex-campeao"></strong></div>
+    <div id="area-terminado" class="honra escondido"><p>Vencedor do Mexicano</p><strong class="campeao" id="mex-campeao"></strong><p>Supertaça Cândido Oliveira</p><strong id="mex-candido"></strong></div>
     <div id="grid-campos" class="grid-campos"></div>
     <div class="acoes"><button id="btn-gravar-ronda" class="btn forte" onclick="processarRonda()">Gravar ronda</button><button id="mex-guardar" class="btn forte" onclick="abrirGuardar('mexicano')">Guardar no ranking</button></div>
     <div class="card"><h3>Classificação</h3><div class="tabela-scroll"><table class="torneio"><thead><tr><th>Pos</th><th>Jogador</th><th class="destaque-total">Total</th><th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>R5</th><th>R6</th><th>R7</th><th>R8</th><th>R9</th></tr></thead><tbody id="corpo-classificacao"></tbody></table></div>
@@ -483,7 +483,7 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
                     </div>`;
             }).join('');
         } else {
-            document.getElementById('titulo-ronda').textContent = "Mexicano terminado"; document.getElementById("mex-campeao").textContent = ordenados[0].nome;
+            document.getElementById('titulo-ronda').textContent = "Mexicano terminado"; document.getElementById("mex-campeao").textContent = ordenados[0].nome; document.getElementById("mex-candido").textContent = ordenados[ordenados.length - 1].nome;
         }
     }
 
@@ -573,9 +573,15 @@ const dataDaOrdem = ordem => new Date(Date.UTC(1900, 0, 1) + (Number.isFinite(or
             .sort((a, b) => a.posicao - b.posicao)
             .map(at => [at.posicao + "º", at.nome, at.total, (17 - at.posicao)]);
 
+        const terminado = rAtual > 9;
+        if (terminado) {
+            doc.setFontSize(13); doc.setTextColor(0);
+            doc.text(`VENCEDOR: ${dadosTabela[0][1]}`, 40, 92);
+            doc.text(`SUPERTAÇA CÂNDIDO OLIVEIRA: ${dadosTabela[dadosTabela.length - 1][1]}`, 40, 110);
+        }
         doc.autoTable({
             head: [['Pos', 'Jogador', 'Total', 'Pts Ranking']],
-            body: dadosTabela, startY: 80, theme: 'grid', styles: { fontSize: 9, halign: 'center' },
+            body: dadosTabela, startY: terminado ? 122 : 80, theme: 'grid', styles: { fontSize: 9, halign: 'center' },
             columnStyles: {
                 1: { halign: 'left', fontStyle: 'bold' },
                 3: { fillColor: [233, 236, 239], fontStyle: 'bold' }
